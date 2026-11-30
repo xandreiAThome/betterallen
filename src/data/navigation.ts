@@ -52,6 +52,10 @@ export const mainNavigation: NavigationItem[] = [
     href: '/contact',
   },
   {
+    label: 'Transparency',
+    href: 'https://transparency.betterallen.org',
+  },
+  {
     label: 'About',
     href: '/about',
     children: [
