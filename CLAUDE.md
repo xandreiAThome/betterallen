@@ -85,3 +85,17 @@ Reusable primitives live in `src/components/ui/`: `Section`, `Heading`, `Text`, 
 
 - Single quotes, 2-space indentation, trailing commas (ES5), semicolons, 80-char line width (enforced by Prettier)
 - Arrow functions omit parens for single arguments
+
+## Agent skills
+
+### Issue tracker
+
+Issues live in GitHub Issues on `xandreiAThome/betterallen` (via `gh`). See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+Default five-role vocabulary (`needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`). See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context: one `GLOSSARY.md` + `docs/adr/` at the repo root. See `docs/agents/domain.md`.
