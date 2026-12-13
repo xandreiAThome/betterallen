@@ -5,6 +5,8 @@ import { ArrowRight, Clock, Gavel, Globe, Landmark, MapPin, Phone, ShieldCheck }
 import BaseLayout from '../layouts/BaseLayout.astro';
 import TourismCard from '../components/TourismCard.astro';
 import ContentIcon from '../components/ContentIcon';
+import SearchBar from '../components/SearchBar';
+import { buildSearchIndex } from '../lib/search';
 import {
   getAboutAllen,
   getAboutBetterGov,
@@ -91,6 +93,18 @@ const description =
           </div>
 
           <div class="rounded-2xl bg-white p-6 text-gray-900 shadow-2xl">
+            <div class="mb-6">
+              <span class="mb-2 block text-sm font-medium text-gray-700">
+                {ui.hero.search_service}
+              </span>
+              <SearchBar
+                client:visible
+                index={buildSearchIndex(content, lp)}
+                placeholder={ui.hero.search_placeholder}
+                noResultsLabel={ui.hero.no_results}
+                label={ui.hero.search_service}
+              />
+            </div>
             <h2 class="mb-4 text-sm font-medium text-gray-700">
               {ui.hero.popular_services}
             </h2>
@@ -110,8 +124,7 @@ const description =
               }
             </div>
             <p class="mt-4 text-sm text-gray-500">
-              Browse services by category, or use the services index to find
-              a document.
+              Browse services by category, or search for a document above.
             </p>
           </div>
         </div>
@@ -185,6 +198,8 @@ const description =
                                 alt={`${official.name}, ${official.role}`}
                                 width={96}
                                 height={96}
+                                widths={[96, 192]}
+                                sizes="96px"
                                 class="h-24 w-24 rounded-full border-4 border-primary-500 object-cover"
                               />
                             ) : isMayor ? (

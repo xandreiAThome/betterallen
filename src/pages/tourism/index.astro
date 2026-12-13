@@ -31,6 +31,10 @@ const description =
           src={heroImage}
           alt=""
           aria-hidden="true"
+          widths={[828, 1200, 1920]}
+          sizes="100vw"
+          loading="eager"
+          fetchpriority="high"
           class="absolute inset-0 h-full w-full object-cover"
         />
       ) : featured[0] ? (
@@ -38,6 +42,11 @@ const description =
           src={featured[0].image}
           alt=""
           aria-hidden="true"
+          width="1920"
+          height="1080"
+          loading="eager"
+          fetchpriority="high"
+          decoding="async"
           class="absolute inset-0 h-full w-full object-cover"
         />
       ) : null

@@ -34,14 +34,19 @@ const colorClass = category?.color
           <Image
             src={image}
             alt={`${place.name} - Tourist attraction in ${place.barangay}, Allen`}
+            widths={[400, 800]}
+            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
             class="h-48 w-full rounded-t-md object-cover"
           />
         ) : (
           <img
             src={place.image}
             alt={`${place.name} - Tourist attraction in ${place.barangay}, Allen`}
+            width="800"
+            height="450"
             class="h-48 w-full rounded-t-md object-cover"
             loading="lazy"
+            decoding="async"
           />
         )
       }
