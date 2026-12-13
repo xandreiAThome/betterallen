@@ -27,7 +27,8 @@ Node `>=26.0.0` (26 LTS, see `.nvmrc` / `engines`). Verification before pushing:
 `npm run lint && npm run typecheck && npm test && npm run build &&
 npm run budget:js && npm run test:e2e`. Pre-commit: husky →
 lint-staged. CI (`.github/workflows/ci.yml`) runs the same gates on
-PRs; Cloudflare deploy is in `deploy-cloudflare.yml`.
+PRs; Cloudflare Workers Builds Git integration handles PR previews
+and `main` deploys (no GitHub Actions deploy workflow).
 
 ## Content rules (the whole game)
 
@@ -120,9 +121,11 @@ hotline`. Required identity fields per kind (e.g. official
 ## Deploy & rollback
 
 Cloudflare Workers Static Assets (`wrangler.jsonc`, `assets:
-./dist`). Preview per PR (`npm run deploy:preview`), production on
-merge to `main` (`npm run deploy`). No Vercel/Terraform, no server
-runtime. Rollback = redeploy the `pre-astro` tag build
+./dist`). Cloudflare Workers Builds Git integration handles PR
+previews and production deploys on merge to `main` directly (there
+is no GitHub Actions deploy workflow; `npm run deploy:preview` /
+`npm run deploy` remain manual fallbacks). No Vercel/Terraform, no
+server runtime. Rollback = redeploy the `pre-astro` tag build
 (`docs/url-parity-report.md` § Method).
 
 ## Code style

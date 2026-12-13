@@ -31,6 +31,7 @@ import {
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { ALL_REDIRECTS, ROUTE_REDIRECTS } from '../src/lib/redirects.ts';
 
 const repoRoot = join(dirname(fileURLToPath(import.meta.url)), '..');
 const TAG = 'pre-astro';
@@ -111,10 +112,7 @@ function distHasPage(path) {
 // (Astro `redirects` config), and draft Categories unpublished
 // under ADR-0005. Kept/dropped/redirected classification below is
 // derived from these two sets plus set difference.
-const REDIRECTS = new Map([
-  ['/government', '/government/elected-officials'],
-  ['/about', '/about/allen'],
-]);
+const REDIRECTS = new Map(ROUTE_REDIRECTS.map(r => [r.from, r.to]));
 const DRAFTS = new Set([
   '/services/environment',
   '/services/housing-land-use',
@@ -171,8 +169,10 @@ for (const [from, to] of REDIRECTS) {
     `- \`${from}\` → \`${to}\` (200 page; \`${from}\` is a meta-refresh redirect)`
   );
 }
-lines.push(`- \`/fil/government\` → \`/fil/government/elected-officials\``);
-lines.push(`- \`/fil/about\` → \`/fil/about/allen\``);
+for (const [from, to] of Object.entries(ALL_REDIRECTS)) {
+  if (!from.startsWith('/fil/')) continue;
+  lines.push(`- \`${from}\` → \`${to}\``);
+}
 lines.push('');
 lines.push('## Dropped — unpublished draft Categories (ADR-0005)');
 lines.push('');

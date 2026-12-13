@@ -250,6 +250,7 @@ export const legislativeOfficialSchema = z.strictObject({
 export const municipalOfficeSchema = z.strictObject({
   slug: slugSchema,
   office_name: requiredString(),
+  icon: optionalIcon,
   address: optionalString,
   trunkline: OPTIONAL_NULLABLE(
     z.union([z.string().trim().min(1), z.array(z.string().trim().min(1))])

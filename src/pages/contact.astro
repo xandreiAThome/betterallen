@@ -4,14 +4,13 @@ import { Calendar, Clock, Coffee } from 'lucide-react';
 import { GithubIcon } from '../components/BrandIcons';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PageBanner from '../components/PageBanner.astro';
-import ContentIcon from '../components/ContentIcon';
+import HotlineGrid from '../components/HotlineGrid.astro';
 import { getContent } from '../lib/content-data';
 import { governmentListing } from '../lib/routes';
-import type { Hotline } from '../lib/content';
 
 const content = await getContent();
-const hotlines = (governmentListing(content, 'hotline', 'hotlines')
-  ?.entries ?? []) as Hotline[];
+const hotlines =
+  governmentListing(content, 'hotline', 'hotlines')?.entries ?? [];
 
 const officeHours = [
   { icon: Clock, title: 'Monday - Friday', text: '8:00 AM - 5:00 PM' },
@@ -67,33 +66,7 @@ const officeHours = [
         </div>
 
         <h2 class="mb-6 text-2xl font-bold text-gray-900">Emergency Hotlines</h2>
-        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {
-            hotlines.map(hotline => (
-              <Card hoverable className="h-full">
-                <CardContent>
-                  <div class="flex flex-col items-center justify-center text-center">
-                    <div class="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-red-50 text-red-600" aria-hidden="true">
-                      {hotline.icon ? (
-                        <ContentIcon name={hotline.icon} className="h-6 w-6" />
-                      ) : (
-                        <span class="text-lg font-bold">{hotline.name.charAt(0)}</span>
-                      )}
-                    </div>
-                    <h3 class="mb-2 text-lg font-medium text-gray-900">{hotline.name}</h3>
-                    <a
-                      href={`tel:${hotline.number}`}
-                      aria-label={`Call ${hotline.name} at ${hotline.number}`}
-                      class="font-mono text-lg font-bold text-red-600 hover:text-red-700"
-                    >
-                      {hotline.number}
-                    </a>
-                  </div>
-                </CardContent>
-              </Card>
-            ))
-          }
-        </div>
+        <HotlineGrid hotlines={hotlines} />
       </div>
     </section>
 

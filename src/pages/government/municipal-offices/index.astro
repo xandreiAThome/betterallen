@@ -1,16 +1,15 @@
 ---
 import { Phone, User } from 'lucide-react';
 import GovernmentLayout from '../../../layouts/GovernmentLayout.astro';
-import OfficeIcon from '../../../components/OfficeIcon';
+import ContentIcon from '../../../components/ContentIcon';
 import { getContent } from '../../../lib/content-data';
 import { governmentListing } from '../../../lib/routes';
 import { formatGovName, toTitleCase } from '../../../lib/stringUtils';
-import type { MunicipalOffice } from '../../../lib/content';
 
 const content = await getContent();
 const offices = (
-  (governmentListing(content, 'municipal-office', 'municipal-offices')
-    ?.entries ?? []) as MunicipalOffice[]
+  governmentListing(content, 'municipal-office', 'municipal-offices')
+    ?.entries ?? []
 )
   .slice()
   .sort((a, b) =>
@@ -50,7 +49,7 @@ const offices = (
             >
               <div class="flex items-start gap-3 p-5 pb-2">
                 <div class="shrink-0 rounded-lg border border-primary-100 bg-primary-50 p-2.5 text-primary-600 shadow-sm" aria-hidden="true">
-                  <OfficeIcon slug={office.slug} className="h-5 w-5" />
+                  <ContentIcon name={office.icon ?? 'Building2'} className="h-5 w-5" />
                 </div>
                 <div class="min-w-0 flex-1">
                   <h2 class="text-lg font-bold leading-tight text-gray-900">

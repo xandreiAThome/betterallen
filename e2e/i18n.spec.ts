@@ -128,6 +128,28 @@ test('header navigation stays inside the current locale', async ({
   expect(enHtml).not.toContain('href="/fil/services"');
 });
 
+test('header and footer chrome labels come from the locale dictionaries', async ({
+  request,
+}) => {
+  const enHtml = await (await request.get('/')).text();
+  expect(enHtml).toContain('Emergency hotlines');
+  expect(enHtml).toContain('All hotlines');
+  expect(enHtml).toContain('All Services');
+  expect(enHtml).toContain('Elected Officials');
+  expect(enHtml).toContain('Municipal Offices');
+  expect(enHtml).toContain('Contribute at GitHub');
+
+  const filHtml = await (await request.get('/fil/')).text();
+  expect(filHtml).toContain('Mga Emergency Hotline');
+  expect(filHtml).toContain('Lahat ng Hotline');
+  expect(filHtml).toContain('Lahat ng Mga Serbisyo');
+  expect(filHtml).toContain('Mga Halal na Opisyal');
+  expect(filHtml).toContain('Mga Tanggapan ng Munisipyo');
+  expect(filHtml).toContain('Mag-ambag sa GitHub');
+  expect(filHtml).not.toContain('Emergency hotlines');
+  expect(filHtml).not.toContain('Contribute at GitHub');
+});
+
 test('/fil/government and /fil/about redirect like their en sources', async ({
   page,
 }) => {

@@ -1,7 +1,7 @@
 /**
  * Build-time UI locale dictionaries (T7, #33).
  *
- * The existing `public/locales/{en,fil}/common.json` files (59 leaf
+ * The existing `public/locales/{en,fil}/common.json` files (80 leaf
  * keys each, identical key sets) are imported here as build-time
  * modules — no runtime fetch, no i18next. Content (categories,
  * documents, places, listings) stays English-only; only chrome
@@ -46,17 +46,40 @@ export interface LocaleDictionary {
   weather: { title: string };
   forex: { title: string };
   news: { title: string };
-  footer: { copyright: string };
+  footer: {
+    copyright: string;
+    aboutAllen: string;
+    aboutBetterGov: string;
+    communityDiscord: string;
+    allServices: string;
+    electedOfficials: string;
+    municipalOffices: string;
+    barangays: string;
+    openData: string;
+    freedomOfInformation: string;
+    officialGazette: string;
+    contributeAtGithub: string;
+    sitemap: string;
+    logoAlt: string;
+  };
   navbar: {
     home: string;
     government: string;
     services: string;
+    servicesAll: string;
     tourism: string;
     hotlines: string;
+    emergencyHotlines: string;
+    allHotlines: string;
     holidays: string;
     about: string;
+    aboutAllen: string;
+    aboutBetterGov: string;
     contact: string;
     transparency: string;
+    menu: string;
+    language: string;
+    homeLabel: string;
   };
   joinUs: Record<string, string>;
 }

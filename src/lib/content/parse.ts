@@ -160,56 +160,38 @@ export interface ParsedGovernmentListing {
   entries: GovernmentEntry[];
 }
 
-function inferKind(entries: unknown[], file: string): GovernmentKind {
-  const first = entries[0];
-  if (isRecord(first)) {
-    if ('barangay_name' in first) return 'barangay';
-    if ('office_name' in first) return 'municipal-office';
-    if ('number' in first) return 'hotline';
-    if (
-      'committee_chair' in first ||
-      'committee_member' in first ||
-      ('position' in first && !('role' in first))
-    ) {
-      return 'legislative';
-    }
-    if ('name' in first && 'role' in first) return 'executive';
-  }
-  throw new ContentValidationError([
-    {
-      file,
-      field: 'kind',
-      message:
-        'is required (cannot infer listing kind; add kind: executive|legislative|municipal-office|barangay|hotline)',
-    },
-  ]);
-}
-
 export function parseGovernmentListing(
   raw: string,
   file: string
 ): ParsedGovernmentListing {
   const parsed = loadYaml(raw, file);
 
-  let kindValue: unknown;
-  let entries: unknown[] = [];
-  if (Array.isArray(parsed)) {
-    entries = parsed;
-  } else if (isRecord(parsed)) {
-    kindValue = parsed.kind;
-    const list =
-      parsed.entries ??
-      parsed.officials ??
-      parsed.places ??
-      parsed.hotlines ??
-      parsed.barangays ??
-      parsed.offices;
-    entries = Array.isArray(list) ? list : [];
+  if (!isRecord(parsed)) {
+    throw new ContentValidationError([
+      {
+        file,
+        field: 'kind',
+        message: `is required (expected kind: ${GOVERNMENT_KINDS.join('|')})`,
+      },
+    ]);
   }
+  const kindValue: unknown = parsed.kind;
+  if (!Array.isArray(parsed.entries)) {
+    throw new ContentValidationError([
+      { file, field: 'entries', message: 'is required (expected a list)' },
+    ]);
+  }
+  const entries: unknown[] = parsed.entries;
 
   let kind: GovernmentKind;
   if (kindValue === undefined || kindValue === null || kindValue === '') {
-    kind = inferKind(entries, file);
+    throw new ContentValidationError([
+      {
+        file,
+        field: 'kind',
+        message: `is required (expected kind: ${GOVERNMENT_KINDS.join('|')})`,
+      },
+    ]);
   } else if (
     typeof kindValue === 'string' &&
     (GOVERNMENT_KINDS as readonly string[]).includes(kindValue)

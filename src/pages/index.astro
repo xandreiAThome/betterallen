@@ -1,9 +1,9 @@
 ---
-import { Image } from 'astro:assets';
 import { Card, CardContent } from '@bettergov/kapwa/card';
-import { ArrowRight, Clock, Gavel, Globe, Landmark, MapPin, Phone, ShieldCheck } from 'lucide-react';
+import { ArrowRight, Clock, Globe, MapPin, Phone } from 'lucide-react';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import TourismCard from '../components/TourismCard.astro';
+import PlaceCard from '../components/PlaceCard.astro';
+import ExecutiveCard from '../components/ExecutiveCard.astro';
 import ContentIcon from '../components/ContentIcon';
 import SearchBar from '../components/SearchBar';
 import { buildSearchIndex } from '../lib/search';
@@ -12,13 +12,13 @@ import {
   getAboutBetterGov,
   getContent,
   getUiStrings,
-  resolveContentImage,
 } from '../lib/content-data';
 import {
   categoriesForSection,
   governmentListing,
+  isPrimaryMayor,
 } from '../lib/routes';
-import type { ExecutiveOfficial, Hotline } from '../lib/content';
+import type { ExecutiveOfficial } from '../lib/content';
 import popularServices from '../../content/home/popular-services.json';
 import { localePath } from '../lib/i18n';
 
@@ -35,21 +35,13 @@ const tourismCategory = (slug: string) =>
 // Preview places: `preview: true` entries, as the old home section did.
 const previewPlaces = content.places.filter(p => p.preview).slice(0, 3);
 
-const executive = (governmentListing(content, 'executive', 'elected-officials')
-  ?.entries ?? []) as ExecutiveOfficial[];
-const mayor = executive.find(
-  o => o.slug?.includes('mayor') && !o.slug.includes('vice')
-);
+const executive =
+  governmentListing(content, 'executive', 'elected-officials')?.entries ?? [];
+const mayor = executive.find(isPrimaryMayor);
 const viceMayor = executive.find(o => o.slug?.includes('vice'));
 
-const leaderImage = (official: ExecutiveOfficial) =>
-  resolveContentImage(
-    'government/elected-officials/executive',
-    official.photo
-  );
-
-const hotlines = (governmentListing(content, 'hotline', 'hotlines')
-  ?.entries ?? []) as Hotline[];
+const hotlines =
+  governmentListing(content, 'hotline', 'hotlines')?.entries ?? [];
 const firstHotline = hotlines[0];
 
 const description =
@@ -143,10 +135,10 @@ const description =
             <p class="mb-6 text-gray-600">
               Discover the best places to visit, stay, and dine in Allen.
             </p>
-            <h3 class="mb-6 text-xl font-bold">Popular Spots in Allen</h3>
+            <h3 class="mb-6 text-xl font-bold">Popular Places in Allen</h3>
             <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
               {previewPlaces.map(place => (
-                <TourismCard
+                <PlaceCard
                   place={place}
                   category={tourismCategory(place.categorySlug)}
                 />
@@ -176,66 +168,16 @@ const description =
         {(mayor || viceMayor) && (
           <div class="mb-8 grid grid-cols-1 gap-6 sm:grid-cols-2">
             {[
-              { official: mayor, isMayor: true },
-              { official: viceMayor, isMayor: false },
+              { official: mayor },
+              { official: viceMayor },
             ]
-              .filter((x): x is { official: ExecutiveOfficial; isMayor: boolean } => !!x.official)
-              .map(({ official, isMayor }) => {
-                const photo = leaderImage(official);
-                return (
-                  <Card className="group h-full border border-gray-200 bg-white shadow-sm transition-shadow hover:shadow-md">
-                    <a
-                      href={lp('/government/elected-officials')}
-                      aria-label={`View ${official.role} information`}
-                      class="inline-flex h-full w-full justify-center"
-                    >
-                      <CardContent className="flex h-full flex-col items-center space-y-4 px-4 py-6 text-center">
-                        <div class="relative">
-                          {
-                            photo ? (
-                              <Image
-                                src={photo}
-                                alt={`${official.name}, ${official.role}`}
-                                width={96}
-                                height={96}
-                                widths={[96, 192]}
-                                sizes="96px"
-                                class="h-24 w-24 rounded-full border-4 border-primary-500 object-cover"
-                              />
-                            ) : isMayor ? (
-                              <div class="flex h-24 w-24 items-center justify-center rounded-full border-4 border-primary-500 bg-white text-primary-600 shadow-sm">
-                                <Landmark className="h-10 w-10" aria-hidden="true" />
-                              </div>
-                            ) : (
-                              <div class="flex h-24 w-24 items-center justify-center rounded-full border-4 border-secondary-400 bg-white text-secondary-700 shadow-sm">
-                                <Gavel className="h-10 w-10" aria-hidden="true" />
-                              </div>
-                            )
-                          }
-                          {isMayor && (
-                            <div class="absolute -bottom-1 -right-1 rounded-full border-2 border-white bg-primary-500 p-1.5 text-white shadow-md">
-                              <ShieldCheck className="h-4 w-4" aria-hidden="true" />
-                            </div>
-                          )}
-                        </div>
-                        <div class="w-full min-w-0 flex-1">
-                          <p class="mb-1.5 text-[10px] font-bold uppercase tracking-widest text-primary-600">
-                            {official.office ?? official.role}
-                          </p>
-                          <h4 class="mb-3 text-lg font-black leading-tight text-gray-900 md:text-xl">
-                            Hon. {official.name}
-                          </h4>
-                          <span
-                            class={`inline-flex items-center rounded-full px-3 py-1 text-xs font-bold uppercase tracking-wider ${isMayor ? 'bg-primary-50 text-primary-700' : 'bg-secondary-100 text-secondary-700'}`}
-                          >
-                            {official.role}
-                          </span>
-                        </div>
-                      </CardContent>
-                    </a>
-                  </Card>
-                );
-              })}
+              .filter((x): x is { official: ExecutiveOfficial } => !!x.official)
+              .map(({ official }) => (
+                <ExecutiveCard
+                  official={official}
+                  href={lp('/government/elected-officials')}
+                />
+              ))}
           </div>
         )}
 

@@ -1,6 +1,9 @@
 ---
 import BaseLayout from './BaseLayout.astro';
 import PageBanner from '../components/PageBanner.astro';
+import ContentIcon from '../components/ContentIcon';
+import { getContent } from '../lib/content-data';
+import { categoriesForSection } from '../lib/routes';
 import { localePath, stripLocalePrefix } from '../lib/i18n';
 
 const { title, description, keywords, bannerTitle, bannerDescription } =
@@ -16,35 +19,17 @@ const locale = Astro.currentLocale;
 const lp = (href: string) => localePath(locale, href);
 // Locale-free path for active-state comparisons on /fil/… twins.
 const path = stripLocalePrefix(Astro.url.pathname);
-const branches = [
-  {
-    title: 'Elected Officials',
-    description:
-      'The elected leadership of the Executive and Legislative branches, responsible for policy implementation and law-making.',
-    href: '/government/elected-officials',
-    category: 'Leadership',
-  },
-  {
-    title: 'Municipal Offices',
-    description:
-      'Municipal departments and agencies responsible for specific areas of governance.',
-    href: '/government/municipal-offices',
-    category: 'Administrative',
-  },
-  {
-    title: 'Barangays',
-    description:
-      'Local government units within the municipality, led by elected officials who manage community-level services and programs.',
-    href: '/government/barangays',
-    category: 'Local Units',
-  },
-  {
-    title: 'Hotlines',
-    description: 'Emergency and municipal hotline numbers for the Municipality of Allen.',
-    href: '/government/hotlines',
-    category: 'Emergency',
-  },
-];
+// Government sections are auto-discovered from the government
+// Categories — a new Category folder appears here with no code change.
+const content = await getContent();
+const branches = categoriesForSection(content, 'government').map(
+  category => ({
+    title: category.name,
+    description: category.description,
+    href: `/government/${category.slug}`,
+    icon: category.icon,
+  })
+);
 
 const isElectedRoute = path.startsWith('/government/elected-officials');
 
@@ -73,8 +58,8 @@ const branchClass = (href: string) =>
             >
               <div>
                 <div class="mb-3 flex items-center justify-between">
-                  <span class="text-[10px] font-bold uppercase tracking-[0.2em] text-gray-400">
-                    {branch.category}
+                  <span class="text-gray-400" aria-hidden="true">
+                    <ContentIcon name={branch.icon} className="h-5 w-5" />
                   </span>
                 </div>
                 <span class="text-xl font-bold leading-tight tracking-tight">

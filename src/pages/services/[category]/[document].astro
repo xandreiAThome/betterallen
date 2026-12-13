@@ -4,17 +4,11 @@ import type { GetStaticPaths } from 'astro';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import Breadcrumbs from '../../../components/Breadcrumbs.astro';
 import { getContent, markdownContentFor } from '../../../lib/content-data';
-import { serviceCategory } from '../../../lib/routes';
+import { serviceCategory, serviceDocumentPaths } from '../../../lib/routes';
 
-export const getStaticPaths = (async () => {
-  const content = await getContent();
-  return content.serviceDocuments
-    .filter(doc => doc.section === 'services')
-    .map(doc => ({
-      params: { category: doc.categorySlug, document: doc.slug },
-      props: { doc },
-    }));
-}) satisfies GetStaticPaths;
+export const getStaticPaths = (async () =>
+  serviceDocumentPaths(await getContent())
+) satisfies GetStaticPaths;
 
 const { doc } = Astro.props;
 const content = await getContent();

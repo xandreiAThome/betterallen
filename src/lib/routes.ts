@@ -10,10 +10,19 @@
  * (discovery `drafts`) are excluded from published URLs.
  */
 import type {
+  Barangay,
   Category,
   DiscoveredContent,
+  ExecutiveOfficial,
+  GovernmentKind,
+  GovernmentListing,
+  Hotline,
   LegislativeOfficial,
+  MunicipalOffice,
 } from './content';
+import { ROUTE_REDIRECTS, type RouteRedirect } from './redirects';
+
+export { ROUTE_REDIRECTS, type RouteRedirect };
 
 export function serviceDocumentUrl(categorySlug: string, slug: string): string {
   return `/services/${categorySlug}/${slug}`;
@@ -21,11 +30,6 @@ export function serviceDocumentUrl(categorySlug: string, slug: string): string {
 
 export function placeUrl(categorySlug: string, slug: string): string {
   return `/tourism/${categorySlug}/${slug}`;
-}
-
-export interface RouteRedirect {
-  from: string;
-  to: string;
 }
 
 export interface RouteManifest {
@@ -36,11 +40,6 @@ export interface RouteManifest {
   /** Draft category URLs — deliberately unpublished (no route). */
   draftUrls: string[];
 }
-
-export const ROUTE_REDIRECTS: RouteRedirect[] = [
-  { from: '/government', to: '/government/elected-officials' },
-  { from: '/about', to: '/about/allen' },
-];
 
 const categoriesIn = (
   content: DiscoveredContent,
@@ -124,16 +123,82 @@ export function placesForCategory(
   return content.places.filter(p => p.categorySlug === categorySlug);
 }
 
-export function governmentListing(
+export type GovernmentEntryFor<K extends GovernmentKind> = K extends 'executive'
+  ? ExecutiveOfficial
+  : K extends 'legislative'
+    ? LegislativeOfficial
+    : K extends 'municipal-office'
+      ? MunicipalOffice
+      : K extends 'barangay'
+        ? Barangay
+        : Hotline;
+
+export interface TypedGovernmentListing<K extends GovernmentKind> {
+  kind: K;
+  categorySlug: string;
+  file: string;
+  entries: GovernmentEntryFor<K>[];
+}
+
+export function governmentListing<K extends GovernmentKind>(
   content: DiscoveredContent,
-  kind: string,
+  kind: K,
   categorySlug?: string
-) {
-  return content.governmentListings.find(
+): TypedGovernmentListing<K> | undefined {
+  const found = content.governmentListings.find(
     l =>
       l.kind === kind &&
       (categorySlug === undefined || l.categorySlug === categorySlug)
-  );
+  ) as GovernmentListing | undefined;
+  return found as TypedGovernmentListing<K> | undefined;
+}
+
+/** True for the primary (non-vice) mayor among executive officials. */
+export function isPrimaryMayor(
+  official: Pick<ExecutiveOfficial, 'slug'> | { slug?: string }
+): boolean {
+  return !!official.slug?.includes('mayor') && !official.slug.includes('vice');
+}
+
+// ---------------------------------------------------------------------------
+// Shared `getStaticPaths` entries for the dynamic pages and their
+// `/fil/` twins (same published content, Filipino chrome).
+// ---------------------------------------------------------------------------
+
+export function serviceCategoryPaths(content: DiscoveredContent) {
+  return categoriesForSection(content, 'services').map(category => ({
+    params: { category: category.slug },
+    props: {
+      category,
+      documents: documentsForCategory(content, category.slug),
+    },
+  }));
+}
+
+export function serviceDocumentPaths(content: DiscoveredContent) {
+  return content.serviceDocuments
+    .filter(doc => doc.section === 'services')
+    .map(doc => ({
+      params: { category: doc.categorySlug, document: doc.slug },
+      props: { doc },
+    }));
+}
+
+export function tourismCategoryPaths(content: DiscoveredContent) {
+  return categoriesForSection(content, 'tourism').map(category => ({
+    params: { category: category.slug },
+    props: {
+      category,
+      places: placesForCategory(content, category.slug),
+    },
+  }));
+}
+
+export function placePaths(content: DiscoveredContent) {
+  return content.places.map(place => ({
+    params: { category: place.categorySlug, place: place.slug },
+    props: { place },
+  }));
 }
 
 // ---------------------------------------------------------------------------

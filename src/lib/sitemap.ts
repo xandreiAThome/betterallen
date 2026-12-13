@@ -9,14 +9,9 @@
  * page at all (ADR-0005), so they cannot appear here either — the
  * Playwright sitemap spec proves that against the built site.
  */
-const EXCLUDED_PATHS = new Set([
-  '/design-system',
-  '/404',
-  '/government',
-  '/about',
-  '/fil/government',
-  '/fil/about',
-]);
+import { REDIRECT_SOURCES } from './redirects';
+
+const EXCLUDED_PATHS = new Set(['/design-system', '/404', ...REDIRECT_SOURCES]);
 
 export function isSitemapUrl(url: string): boolean {
   let pathname: string;
