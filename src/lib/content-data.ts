@@ -16,7 +16,7 @@
  */
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import yaml from 'js-yaml';
+import { load as loadYamlDocument } from 'js-yaml';
 import type { ImageMetadata, MDXContent } from 'astro';
 import { discoverContent, type DiscoveredContent } from './content';
 import {
@@ -142,7 +142,7 @@ export interface AboutBetterGovData {
 
 async function loadYamlFile<T>(relativePath: string): Promise<T> {
   const raw = await readFile(join(process.cwd(), relativePath), 'utf8');
-  return yaml.load(raw) as T;
+  return loadYamlDocument(raw) as T;
 }
 
 let aboutAllen: Promise<AboutAllenData> | undefined;

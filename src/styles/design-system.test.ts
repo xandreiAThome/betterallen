@@ -29,6 +29,9 @@ describe('single token entrypoint (src/styles/global.css)', () => {
   it('maps the shadcn --primary token to Allen blue, not near-black', () => {
     const rootBlock = css.split(':root {')[1].split('}')[0];
     expect(rootBlock).toContain('--primary: #0a75b8');
+    expect(rootBlock).toContain(
+      '--color-kapwa-bg-brand-default: var(--color-kapwa-brand-500)'
+    );
     expect(rootBlock).toContain('--ring: #0a75b8');
     expect(rootBlock).toContain('--radius: 0.625rem');
   });

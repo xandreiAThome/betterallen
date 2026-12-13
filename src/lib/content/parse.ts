@@ -5,7 +5,7 @@
  * failure): YAML syntax errors and schema violations become a
  * ContentValidationError whose issues name the file and field.
  */
-import yaml from 'js-yaml';
+import { load as loadYamlDocument } from 'js-yaml';
 import { z } from 'zod';
 import { ContentValidationError, type ContentIssue } from './errors';
 import {
@@ -23,7 +23,7 @@ import {
 
 function loadYaml(raw: string, file: string): unknown {
   try {
-    return yaml.load(raw);
+    return loadYamlDocument(raw);
   } catch (error) {
     const detail =
       error instanceof Error ? error.message.split('\n')[0] : String(error);
@@ -253,7 +253,7 @@ export function parseGovernmentListing(
 export function isEmptyYaml(raw: string): boolean {
   if (raw.trim() === '') return true;
   try {
-    return yaml.load(raw) == null;
+    return loadYamlDocument(raw) == null;
   } catch {
     return false;
   }

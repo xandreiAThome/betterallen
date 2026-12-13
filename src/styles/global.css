@@ -229,6 +229,13 @@
     'Inter Variable', 'Inter', ui-sans-serif, system-ui, -apple-system,
     BlinkMacSystemFont, sans-serif;
   --font-kapwa-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  /* Kapwa 1.4 Button primary uses bg-brand-default (brand-600 in
+   * light); pin the brand-action ramp to the Allen primary steps
+   * kapwa 1.2 used directly (500 default / 600 hover / 700 active),
+   * so primary actions stay Allen #0a75b8. */
+  --color-kapwa-bg-brand-default: var(--color-kapwa-brand-500);
+  --color-kapwa-bg-brand-hover: var(--color-kapwa-brand-600);
+  --color-kapwa-bg-brand-active: var(--color-kapwa-brand-700);
   --background: oklch(1 0 0);
   --foreground: oklch(0.145 0 0);
   --card: oklch(1 0 0);

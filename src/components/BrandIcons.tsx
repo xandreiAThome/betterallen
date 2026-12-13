@@ -6,7 +6,7 @@ import type { SVGProps } from 'react';
  * Lucide deprecated its brand icons, which left `astro check`
  * reporting deprecation hints on every live page that links a
  * social profile. These are Lucide's own ISC-licensed path data
- * (lucide-react v0.575, `dist/esm/icons/{facebook,twitter,
+ * (lucide-react v0.577, `dist/esm/icons/{facebook,twitter,
  * instagram,youtube,github}.js`) rendered with the same stroke
  * styling, so the visuals are unchanged and the typecheck is
  * hint-free. Server-rendered only; no hydration.
