@@ -1,0 +1,179 @@
+import { expect, test, type Page } from '@playwright/test';
+
+/**
+ * T8 (#34) acceptance against the built site: Islands ship JS only
+ * where interactivity is real (search on home/services, design-system
+ * demos), content pages ship only the tiny vanilla header script
+ * (live clock/weather/forex + mobile dialog + hover dropdowns —
+ * ~5.4 KiB, zero React runtime), and colocated images are responsive
+ * with explicit dimensions (no layout shift).
+ */
+
+async function trackJsBytes(
+  page: Page
+): Promise<{ bytes: () => Promise<number>; urls: string[] }> {
+  const bodies: Promise<number>[] = [];
+  const urls: string[] = [];
+  page.on('response', response => {
+    if (!response.url().endsWith('.js')) return;
+    urls.push(new URL(response.url()).pathname);
+    // The preview server sends no content-length, so measure bodies.
+    bodies.push(
+      response
+        .body()
+        .then(body => body.length)
+        .catch(() => 0)
+    );
+  });
+  return {
+    urls,
+    bytes: async () => (await Promise.all(bodies)).reduce((a, b) => a + b, 0),
+  };
+}
+
+async function typeUntilVisible(
+  page: Page,
+  query: string,
+  resultPattern: RegExp
+) {
+  const input = page.getByPlaceholder('Search services...').first();
+  await expect(input).toBeVisible();
+  // The search Island hydrates lazily (client:visible); typing before
+  // hydration is lost, so re-fill until results appear.
+  await expect
+    .poll(
+      async () => {
+        await input.fill(query);
+        await page.waitForTimeout(150);
+        return page
+          .getByText(resultPattern)
+          .first()
+          .isVisible()
+          .catch(() => false);
+      },
+      { timeout: 15_000 }
+    )
+    .toBe(true);
+}
+
+test('content pages ship only the tiny vanilla header script (no React)', async ({
+  page,
+}) => {
+  const tracked = await trackJsBytes(page);
+
+  await page.goto('/tourism/beaches-resorts/caba-beach');
+  await page.waitForLoadState('networkidle');
+  // Exactly one small shared chunk: the vanilla SiteHeader script.
+  // No Astro client runtime, no React, no Island chunks.
+  expect(tracked.urls).toHaveLength(1);
+  expect(tracked.urls[0]).toContain('SiteHeader');
+  expect(await tracked.bytes()).toBeGreaterThan(0);
+  expect(await tracked.bytes()).toBeLessThan(16 * 1024);
+
+  await page.goto('/contact');
+  await page.waitForLoadState('networkidle');
+  expect(await tracked.bytes()).toBeLessThan(16 * 1024);
+  expect(tracked.urls.some(url => url.includes('react'))).toBe(false);
+  expect(tracked.urls.some(url => url.includes('SearchBar'))).toBe(false);
+});
+
+test('home ships only the search Island JS within budget', async ({ page }) => {
+  const tracked = await trackJsBytes(page);
+
+  await page.goto('/');
+  await page.waitForLoadState('networkidle');
+
+  // Header script (~5 KiB) + search Island (Astro client runtime +
+  // SearchBar chunk, ~191 KiB raw in the budget report); still far
+  // below the 350 KiB per-page cap.
+  expect(await tracked.bytes()).toBeGreaterThan(0);
+  expect(await tracked.bytes()).toBeLessThan(350 * 1024);
+});
+
+test('search Island on home finds a Service Document', async ({ page }) => {
+  await page.goto('/');
+
+  await typeUntilVisible(page, 'business permit', /Secure a Business Permit/);
+
+  const result = page
+    .getByRole('option', { name: /Secure a Business Permit/ })
+    .first();
+  await expect(result).toHaveAttribute(
+    'href',
+    '/services/business/secure-a-business-permit'
+  );
+});
+
+test('search Island on /services finds a Service Document', async ({
+  page,
+}) => {
+  await page.goto('/services');
+
+  await typeUntilVisible(page, 'business permit', /Secure a Business Permit/);
+
+  await page
+    .getByRole('option', { name: /Secure a Business Permit/ })
+    .first()
+    .click();
+  await expect(page).toHaveURL(
+    /\/services\/business\/secure-a-business-permit/
+  );
+});
+
+test('search Island shows the no-results label', async ({ page }) => {
+  await page.goto('/services');
+
+  await typeUntilVisible(page, 'zzz-no-such-service', /No results found/);
+});
+
+test('listing images are responsive with explicit dimensions', async ({
+  request,
+}) => {
+  const html = await (await request.get('/tourism/beaches-resorts')).text();
+
+  const cardImg = html.match(/<img[^>]*Caba Beach[^>]*>/)?.[0] ?? '';
+  expect(cardImg).toContain('srcset="');
+  expect(cardImg).toContain('400w');
+  expect(cardImg).toContain('800w');
+  expect(cardImg).toContain(
+    'sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"'
+  );
+  expect(cardImg).toMatch(/\bwidth="\d+"/);
+  expect(cardImg).toMatch(/\bheight="\d+"/);
+  expect(cardImg).toContain('loading="lazy"');
+});
+
+test('Place detail image is responsive, eager, and dimensioned', async ({
+  request,
+}) => {
+  const html = await (
+    await request.get('/tourism/beaches-resorts/caba-beach')
+  ).text();
+
+  const heroImg = html.match(/<img[^>]*Caba Beach in[^>]*>/)?.[0] ?? '';
+  expect(heroImg).toContain('srcset="');
+  expect(heroImg).toContain('640w');
+  expect(heroImg).toContain('sizes="(max-width: 896px) 100vw, 896px"');
+  expect(heroImg).toMatch(/\bwidth="\d+"/);
+  expect(heroImg).toMatch(/\bheight="\d+"/);
+  expect(heroImg).toContain('fetchpriority="high"');
+});
+
+test('tourism hero and header/footer logos are dimensioned', async ({
+  request,
+}) => {
+  const heroHtml = await (await request.get('/tourism')).text();
+  const heroImg = heroHtml.match(/<img[^>]*ba-tonying[^>]*>/)?.[0] ?? '';
+  expect(heroImg).toContain('828w');
+  expect(heroImg).toContain('sizes="100vw"');
+  expect(heroImg).toMatch(/\bwidth="\d+"/);
+  expect(heroImg).toMatch(/\bheight="\d+"/);
+
+  // Public-folder logos cannot go through astro:assets, so they carry
+  // explicit intrinsic dimensions to reserve their box (zero CLS).
+  const homeHtml = await (await request.get('/')).text();
+  expect(homeHtml).toContain(
+    'src="/betterallen_navbar.webp" alt="BetterAllen" width="1235" height="230"'
+  );
+  expect(homeHtml).toContain('width="1235" height="230"');
+});

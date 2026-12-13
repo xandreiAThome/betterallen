@@ -1,0 +1,45 @@
+---
+import { ChevronRight, Home } from 'lucide-react';
+import { localePath } from '../lib/i18n';
+
+const locale = Astro.currentLocale;
+
+interface Crumb {
+  label: string;
+  href?: string;
+}
+
+const { items = [], className = '' } = Astro.props as {
+  items?: Crumb[];
+  className?: string;
+};
+---
+
+<nav
+  class={`flex flex-wrap items-center gap-1 text-sm text-gray-600 ${className}`}
+  aria-label="Breadcrumb"
+>
+  {
+    items.map((item, index) => (
+      <>
+        {index === 0 ? (
+          <Home className="h-4 w-4" aria-hidden="true" />
+        ) : (
+          <ChevronRight className="h-4 w-4 text-gray-400" aria-hidden="true" />
+        )}
+        {item.href ? (
+          <a
+            href={item.href.startsWith('/') ? localePath(locale, item.href) : item.href}
+            class="transition-colors duration-200 hover:text-primary-600"
+          >
+            {item.label}
+          </a>
+        ) : (
+          <span class="font-medium text-primary-700" aria-current="page">
+            {item.label}
+          </span>
+        )}
+      </>
+    ))
+  }
+</nav>

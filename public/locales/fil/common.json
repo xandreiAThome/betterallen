@@ -80,18 +80,41 @@
     "title": "Pinakabagong Balita at Update"
   },
   "footer": {
-    "copyright": "© 2026 BetterAllen. Ang lahat ng nilalaman ay nasa pampublikong domain maliban kung iba ang inilaan."
+    "copyright": "© 2026 BetterAllen. Ang lahat ng nilalaman ay nasa pampublikong domain maliban kung iba ang inilaan.",
+    "aboutAllen": "Tungkol sa Allen",
+    "aboutBetterGov": "Tungkol sa BetterGov",
+    "communityDiscord": "Discord ng Komunidad",
+    "allServices": "Lahat ng Mga Serbisyo",
+    "electedOfficials": "Mga Halal na Opisyal",
+    "municipalOffices": "Mga Tanggapan ng Munisipyo",
+    "barangays": "Mga Barangay",
+    "openData": "Bukas na Data",
+    "freedomOfInformation": "Kalayaan sa Impormasyon",
+    "officialGazette": "Opisyal na Gazette",
+    "contributeAtGithub": "Mag-ambag sa GitHub",
+    "sitemap": "Sitemap",
+    "logoAlt": "Logo ng BetterAllen"
   },
   "navbar": {
     "home": "Tahanan",
     "government": "Pamahalaan",
     "services": "Mga Serbisyo",
+    "servicesAll": "Lahat ng Mga Serbisyo",
     "tourism": "Turismo",
+    "tourismAll": "Lahat ng Turismo",
     "hotlines": "Mga Hotline",
+    "emergencyHotlines": "Mga Emergency Hotline",
+    "allHotlines": "Lahat ng Hotline",
     "holidays": "Mga Pista",
     "about": "Tungkol sa Amin",
+    "aboutAllen": "Tungkol sa Allen",
+    "aboutBetterGov": "Tungkol sa BetterGov",
     "contact": "Makipag-ugnayan",
-    "transparency": "Transparency"
+    "transparency": "Transparency",
+    "menu": "Menu",
+    "closeMenu": "Isara ang menu",
+    "language": "Wika",
+    "homeLabel": "Home ng BetterAllen"
   },
   "joinUs": {
     "stripTitle": "🚀 Sumali sa #CivicTech Revolution",

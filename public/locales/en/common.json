@@ -80,18 +80,41 @@
     "title": "Latest News & Updates"
   },
   "footer": {
-    "copyright": "© 2026 BetterAllen. All content is public domain unless otherwise specified."
+    "copyright": "© 2026 BetterAllen. All content is public domain unless otherwise specified.",
+    "aboutAllen": "About Allen",
+    "aboutBetterGov": "About BetterGov",
+    "communityDiscord": "Community Discord",
+    "allServices": "All Services",
+    "electedOfficials": "Elected Officials",
+    "municipalOffices": "Municipal Offices",
+    "barangays": "Barangays",
+    "openData": "Open Data",
+    "freedomOfInformation": "Freedom of Information",
+    "officialGazette": "Official Gazette",
+    "contributeAtGithub": "Contribute at GitHub",
+    "sitemap": "Sitemap",
+    "logoAlt": "BetterAllen logo"
   },
   "navbar": {
     "home": "Home",
     "government": "Government",
     "services": "Services",
+    "servicesAll": "All Services",
     "tourism": "Tourism",
+    "tourismAll": "All Tourism",
     "hotlines": "Hotlines",
+    "emergencyHotlines": "Emergency hotlines",
+    "allHotlines": "All hotlines",
     "holidays": "Holidays",
     "about": "About",
+    "aboutAllen": "About Allen",
+    "aboutBetterGov": "About BetterGov",
     "contact": "Contact",
-    "transparency": "Transparency"
+    "transparency": "Transparency",
+    "menu": "Menu",
+    "closeMenu": "Close menu",
+    "language": "Language",
+    "homeLabel": "BetterAllen home"
   },
   "joinUs": {
     "stripTitle": "🚀 Join the #CivicTech Revolution",
