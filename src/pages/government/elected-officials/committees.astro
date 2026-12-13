@@ -5,14 +5,11 @@ import GovernmentLayout from '../../../layouts/GovernmentLayout.astro';
 import { getContent } from '../../../lib/content-data';
 import { deriveCommittees, governmentListing } from '../../../lib/routes';
 import { toTitleCase } from '../../../lib/stringUtils';
-import type { LegislativeOfficial } from '../../../lib/content';
 
 const content = await getContent();
-const legislative = (governmentListing(
-  content,
-  'legislative',
-  'elected-officials'
-)?.entries ?? []) as LegislativeOfficial[];
+const legislative =
+  governmentListing(content, 'legislative', 'elected-officials')?.entries ??
+  [];
 const committees = deriveCommittees(legislative);
 ---
 

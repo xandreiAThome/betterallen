@@ -1,13 +1,15 @@
 ---
 import { ChevronDown, Phone } from 'lucide-react';
 import type { Category, Hotline } from '../lib/content';
+import type { LocaleDictionary } from '../lib/i18n';
 import { alternatePath, localePath, normalizeLocale } from '../lib/i18n';
 
-const { services, hotlines, labels, locale: localeProp, currentPath } =
+const { services, government, hotlines, labels, locale: localeProp, currentPath } =
   Astro.props as {
     services: Category[];
+    government: Category[];
     hotlines: Hotline[];
-    labels: Record<string, string>;
+    labels: LocaleDictionary['navbar'];
     locale?: string;
     currentPath?: string;
   };
@@ -16,13 +18,13 @@ const locale = normalizeLocale(localeProp ?? Astro.currentLocale);
 const lp = (path: string) => localePath(locale, path);
 const here = currentPath ?? Astro.url.pathname;
 
-const govLinks = [
-  { label: 'Elected Officials', href: '/government/elected-officials' },
-  { label: 'Committees', href: '/government/elected-officials/committees' },
-  { label: 'Municipal Offices', href: '/government/municipal-offices' },
-  { label: 'Barangays', href: '/government/barangays' },
-  { label: 'Hotlines', href: '/government/hotlines' },
-];
+// Government navigation is auto-discovered from the government
+// Categories (passed in by BaseLayout) — adding a Category folder
+// adds its link here with no code change.
+const govLinks = government.map(category => ({
+  label: category.name,
+  href: `/government/${category.slug}`,
+}));
 
 const navLink =
   'inline-flex items-center gap-1 px-3 py-2 text-sm font-semibold text-gray-700 hover:text-primary-600';
@@ -39,7 +41,7 @@ const menuItem =
     >
       <span class="inline-flex shrink-0 items-center gap-1 font-bold uppercase tracking-wider">
         <Phone className="h-3.5 w-3.5" aria-hidden="true" />
-        Emergency hotlines
+        {labels.emergencyHotlines}
       </span>
       {
         hotlines.slice(0, 5).map(hotline => (
@@ -55,13 +57,13 @@ const menuItem =
         href={lp('/government/hotlines')}
         class="ml-auto shrink-0 font-semibold underline decoration-white/60 hover:decoration-white"
       >
-        All hotlines
+        {labels.allHotlines}
       </a>
     </div>
   </div>
 
   <div class="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4">
-    <a href={lp('/')} aria-label="BetterAllen home" class="shrink-0 py-2">
+    <a href={lp('/')} aria-label={labels.homeLabel} class="shrink-0 py-2">
       <img
         src="/betterallen_navbar.webp"
         alt="BetterAllen"
@@ -72,15 +74,15 @@ const menuItem =
     </a>
 
     <nav class="hidden items-center lg:flex" aria-label="Main navigation">
-      <a href={lp('/')} class={navLink}>{labels.home ?? 'Home'}</a>
+      <a href={lp('/')} class={navLink}>{labels.home}</a>
 
       <details class="group relative">
         <summary class={`${navLink} cursor-pointer list-none [&::-webkit-details-marker]:hidden`}>
-          {labels.services ?? 'Services'}
+          {labels.services}
           <ChevronDown className="h-4 w-4" aria-hidden="true" />
         </summary>
         <div class={menuPanel}>
-          <a href={lp('/services')} class={menuItem}>{labels.servicesAll ?? 'All Services'}</a>
+          <a href={lp('/services')} class={menuItem}>{labels.servicesAll}</a>
           {
             services.map(category => (
               <a href={lp(`/services/${category.slug}`)} class={menuItem}>
@@ -93,7 +95,7 @@ const menuItem =
 
       <details class="group relative">
         <summary class={`${navLink} cursor-pointer list-none [&::-webkit-details-marker]:hidden`}>
-          {labels.government ?? 'Government'}
+          {labels.government}
           <ChevronDown className="h-4 w-4" aria-hidden="true" />
         </summary>
         <div class={menuPanel}>
@@ -105,11 +107,11 @@ const menuItem =
         </div>
       </details>
 
-      <a href={lp('/tourism')} class={navLink}>{labels.tourism ?? 'Tourism'}</a>
+      <a href={lp('/tourism')} class={navLink}>{labels.tourism}</a>
 
       <details class="group relative">
         <summary class={`${navLink} cursor-pointer list-none [&::-webkit-details-marker]:hidden`}>
-          {labels.about ?? 'About'}
+          {labels.about}
           <ChevronDown className="h-4 w-4" aria-hidden="true" />
         </summary>
         <div class={menuPanel}>
@@ -118,21 +120,21 @@ const menuItem =
         </div>
       </details>
 
-      <a href={lp('/contact')} class={navLink}>{labels.contact ?? 'Contact'}</a>
+      <a href={lp('/contact')} class={navLink}>{labels.contact}</a>
       <a
         href="https://transparency.betterallen.org"
         class={navLink}
         target="_blank"
         rel="noopener noreferrer"
       >
-        {labels.transparency ?? 'Transparency'}
+        {labels.transparency}
       </a>
     </nav>
 
     <!-- Language switcher (T7, #33): plain links, no JavaScript. -->
     <nav
       data-testid="language-switcher"
-      aria-label="Language"
+      aria-label={labels.language}
       class="flex shrink-0 items-center gap-1 text-sm font-semibold"
     >
       <a
@@ -168,15 +170,15 @@ const menuItem =
     <details class="group relative lg:hidden">
       <summary
         class="cursor-pointer list-none rounded-lg border border-gray-200 px-3 py-2 text-sm font-semibold text-gray-700 [&::-webkit-details-marker]:hidden"
-        aria-label="Menu"
+        aria-label={labels.menu}
       >
-        Menu
+        {labels.menu}
       </summary>
       <div
         class="absolute right-0 top-full z-50 mt-2 max-h-[70vh] w-72 overflow-y-auto rounded-xl border border-gray-200 bg-white p-2 shadow-lg"
       >
-        <a href={lp('/')} class={menuItem}>{labels.home ?? 'Home'}</a>
-        <a href={lp('/services')} class={menuItem}>{labels.servicesAll ?? 'All Services'}</a>
+        <a href={lp('/')} class={menuItem}>{labels.home}</a>
+        <a href={lp('/services')} class={menuItem}>{labels.servicesAll}</a>
         {
           services.map(category => (
             <a href={lp(`/services/${category.slug}`)} class={menuItem}>
@@ -184,22 +186,22 @@ const menuItem =
             </a>
           ))
         }
-        <a href={lp('/tourism')} class={menuItem}>{labels.tourism ?? 'Tourism'}</a>
+        <a href={lp('/tourism')} class={menuItem}>{labels.tourism}</a>
         {
           govLinks.map(link => (
             <a href={lp(link.href)} class={menuItem}>{link.label}</a>
           ))
         }
-        <a href={lp('/about/allen')} class={menuItem}>About Allen</a>
-        <a href={lp('/about/bettergov')} class={menuItem}>About BetterGov</a>
-        <a href={lp('/contact')} class={menuItem}>{labels.contact ?? 'Contact'}</a>
+        <a href={lp('/about/allen')} class={menuItem}>{labels.aboutAllen}</a>
+        <a href={lp('/about/bettergov')} class={menuItem}>{labels.aboutBetterGov}</a>
+        <a href={lp('/contact')} class={menuItem}>{labels.contact}</a>
         <a
           href="https://transparency.betterallen.org"
           class={menuItem}
           target="_blank"
           rel="noopener noreferrer"
         >
-          Transparency
+          {labels.transparency}
         </a>
       </div>
     </details>

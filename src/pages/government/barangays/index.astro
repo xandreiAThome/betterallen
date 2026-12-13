@@ -4,12 +4,10 @@ import GovernmentLayout from '../../../layouts/GovernmentLayout.astro';
 import { getContent } from '../../../lib/content-data';
 import { governmentListing } from '../../../lib/routes';
 import { toTitleCase } from '../../../lib/stringUtils';
-import type { Barangay } from '../../../lib/content';
 
 const content = await getContent();
 const barangays = (
-  (governmentListing(content, 'barangay', 'barangays')?.entries ??
-    []) as Barangay[]
+  governmentListing(content, 'barangay', 'barangays')?.entries ?? []
 )
   .slice()
   .sort((a, b) => a.barangay_name.localeCompare(b.barangay_name));

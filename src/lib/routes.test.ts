@@ -14,8 +14,14 @@ import { discoverContent } from './content';
 import {
   buildRouteManifest,
   deriveCommittees,
+  governmentListing,
+  isPrimaryMayor,
+  placePaths,
   placeUrl,
+  serviceCategoryPaths,
+  serviceDocumentPaths,
   serviceDocumentUrl,
+  tourismCategoryPaths,
 } from './routes';
 import type { LegislativeOfficial } from './content';
 
@@ -89,6 +95,54 @@ describe('buildRouteManifest (T6)', () => {
     expect(placeUrl('cafes-dining', 'bobbys-cafe')).toBe(
       '/tourism/cafes-dining/bobbys-cafe'
     );
+  });
+});
+
+describe('governmentListing and static-path helpers', () => {
+  it('returns typed entries by kind without caller casts', async () => {
+    const content = await discoverContent(contentRoot);
+    const hotlines = governmentListing(content, 'hotline', 'hotlines');
+    expect(hotlines?.entries[0]?.number).toBeTruthy();
+    const executive = governmentListing(
+      content,
+      'executive',
+      'elected-officials'
+    );
+    expect(executive?.entries[0]?.role).toBeTruthy();
+  });
+
+  it('builds shared paths for the dynamic en and /fil/ twin pages', async () => {
+    const content = await discoverContent(contentRoot);
+    expect(serviceCategoryPaths(content).length).toBeGreaterThan(0);
+    expect(
+      serviceCategoryPaths(content).some(p => p.params.category === 'business')
+    ).toBe(true);
+    expect(
+      serviceDocumentPaths(content).some(
+        p =>
+          p.params.category === 'business' &&
+          p.params.document === 'secure-a-business-permit'
+      )
+    ).toBe(true);
+    expect(
+      tourismCategoryPaths(content).some(
+        p => p.params.category === 'beaches-resorts'
+      )
+    ).toBe(true);
+    expect(
+      placePaths(content).some(
+        p =>
+          p.params.category === 'beaches-resorts' &&
+          p.params.place === 'caba-beach'
+      )
+    ).toBe(true);
+  });
+
+  it('detects only the primary mayor', () => {
+    expect(isPrimaryMayor({ slug: 'municipal-mayor' })).toBe(true);
+    expect(isPrimaryMayor({ slug: 'municipal-vice-mayor' })).toBe(false);
+    expect(isPrimaryMayor({ slug: undefined })).toBe(false);
+    expect(isPrimaryMayor({})).toBe(false);
   });
 });
 

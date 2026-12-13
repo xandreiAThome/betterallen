@@ -106,8 +106,10 @@ scripts/                 # js-budget, url-parity, dist preview server
   components, one retained shadcn copied-source component
   (carousel), custom `.astro` components last — one token system.
 - **Cloudflare Workers Static Assets** (ADR-0004): `wrangler.jsonc`
-  serves `dist/`; previews per PR, production on merge to `main`.
-  No Vercel/Terraform, no SSR runtime.
+  serves `dist/`; Cloudflare Workers Builds Git integration handles
+  PR previews and production deploys on merge to `main` directly
+  (no GitHub Actions deploy workflow). No Vercel/Terraform, no SSR
+  runtime.
 - **Colocated content** (ADR-0005): one metadata file per
   Category, auto-discovery, build-failing validation for
   required/duplicate/unknown-icon/malformed content.

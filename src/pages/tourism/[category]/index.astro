@@ -3,17 +3,13 @@ import type { GetStaticPaths } from 'astro';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import Breadcrumbs from '../../../components/Breadcrumbs.astro';
 import ContentIcon from '../../../components/ContentIcon';
-import TourismCard from '../../../components/TourismCard.astro';
+import PlaceCard from '../../../components/PlaceCard.astro';
 import { getContent } from '../../../lib/content-data';
-import { categoriesForSection, placesForCategory } from '../../../lib/routes';
+import { tourismCategoryPaths } from '../../../lib/routes';
 
-export const getStaticPaths = (async () => {
-  const content = await getContent();
-  return categoriesForSection(content, 'tourism').map(category => ({
-    params: { category: category.slug },
-    props: { category, places: placesForCategory(content, category.slug) },
-  }));
-}) satisfies GetStaticPaths;
+export const getStaticPaths = (async () =>
+  tourismCategoryPaths(await getContent())
+) satisfies GetStaticPaths;
 
 const { category, places } = Astro.props;
 ---
@@ -50,7 +46,7 @@ const { category, places } = Astro.props;
         ) : (
           <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {places.map(place => (
-              <TourismCard place={place} category={category} />
+              <PlaceCard place={place} category={category} />
             ))}
           </div>
         )

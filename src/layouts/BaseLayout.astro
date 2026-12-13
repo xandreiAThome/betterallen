@@ -32,9 +32,8 @@ const path = barePath === '/fil' ? '/fil/' : barePath;
 
 const content = chrome ? await getContent() : null;
 const ui = chrome ? await getUiStrings(locale) : null;
-const hotlines = content
-  ? ((governmentListing(content, 'hotline', 'hotlines')?.entries ??
-      []) as Hotline[])
+const hotlines: Hotline[] = content
+  ? (governmentListing(content, 'hotline', 'hotlines')?.entries ?? [])
   : [];
 ---
 
@@ -72,7 +71,7 @@ const hotlines = content
       chrome && content && ui && (
         <SiteFooter
           services={categoriesForSection(content, 'services')}
-          copyright={ui.footer.copyright}
+          labels={ui}
           locale={locale}
         />
       )

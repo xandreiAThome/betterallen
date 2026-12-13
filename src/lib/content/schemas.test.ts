@@ -269,6 +269,38 @@ describe('parseGovernmentListing', () => {
     ).not.toThrow();
   });
 
+  it('requires an explicit kind instead of inferring it from entries', () => {
+    expect(() =>
+      parseGovernmentListing(
+        'entries:\n  - name: A Person\n    role: Mayor\n',
+        'government/elected-officials/executive/listing.yaml'
+      )
+    ).toThrow(/listing\.yaml.*kind/);
+  });
+
+  it('does not accept legacy officials/places/hotlines keys for entries', () => {
+    expect(() =>
+      parseGovernmentListing(
+        'kind: executive\nofficials:\n  - name: A Person\n    role: Mayor\n',
+        'government/elected-officials/executive/listing.yaml'
+      )
+    ).toThrow(/listing\.yaml.*entries/);
+  });
+
+  it('validates the optional municipal office icon', () => {
+    const listing = parseGovernmentListing(
+      'kind: municipal-office\nentries:\n  - slug: municipal-health-office\n    office_name: MUNICIPAL HEALTH OFFICE\n    icon: Stethoscope\n',
+      'government/municipal-offices/listing.yaml'
+    );
+    expect(listing.entries[0]).toMatchObject({ icon: 'Stethoscope' });
+    expect(() =>
+      parseGovernmentListing(
+        'kind: municipal-office\nentries:\n  - slug: municipal-health-office\n    office_name: MUNICIPAL HEALTH OFFICE\n    icon: BogusIcon\n',
+        'government/municipal-offices/listing.yaml'
+      )
+    ).toThrow(/listing\.yaml.*icon/);
+  });
+
   it('throws ContentValidationError carrying file and field', () => {
     try {
       parsePlaces('places:\n  - slug: x\n', placesFile);

@@ -6,19 +6,11 @@ import Breadcrumbs from '../../../components/Breadcrumbs.astro';
 import ContentIcon from '../../../components/ContentIcon';
 import { getContent } from '../../../lib/content-data';
 import { localePath } from '../../../lib/i18n';
-import {
-  categoriesForSection,
-  documentsForCategory,
-  serviceDocumentUrl,
-} from '../../../lib/routes';
+import { serviceCategoryPaths, serviceDocumentUrl } from '../../../lib/routes';
 
-export const getStaticPaths = (async () => {
-  const content = await getContent();
-  return categoriesForSection(content, 'services').map(category => ({
-    params: { category: category.slug },
-    props: { category, documents: documentsForCategory(content, category.slug) },
-  }));
-}) satisfies GetStaticPaths;
+export const getStaticPaths = (async () =>
+  serviceCategoryPaths(await getContent())
+) satisfies GetStaticPaths;
 
 const { category, documents } = Astro.props;
 const lp = (path: string) => localePath(Astro.currentLocale, path);

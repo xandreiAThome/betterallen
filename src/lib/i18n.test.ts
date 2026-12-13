@@ -12,18 +12,28 @@ import {
 } from './i18n';
 
 describe('locale dictionaries (T7, #33)', () => {
-  it('ships en and fil with identical 59 leaf keys', () => {
+  it('ships en and fil with identical 80 leaf keys', () => {
     expect(LOCALES).toEqual(['en', 'fil']);
     expect(DEFAULT_LOCALE).toBe('en');
 
     const enKeys = flattenKeys(getDictionary('en'));
     const filKeys = flattenKeys(getDictionary('fil'));
 
-    expect(enKeys).toHaveLength(59);
+    expect(enKeys).toHaveLength(80);
     expect([...filKeys].sort()).toEqual([...enKeys].sort());
   });
 
   it('serves translated chrome strings per locale', () => {
+    expect(getDictionary('en').navbar.servicesAll).toBe('All Services');
+    expect(getDictionary('fil').navbar.servicesAll).toBe(
+      'Lahat ng Mga Serbisyo'
+    );
+    expect(getDictionary('fil').navbar.emergencyHotlines).toBe(
+      'Mga Emergency Hotline'
+    );
+    expect(getDictionary('fil').footer.electedOfficials).toBe(
+      'Mga Halal na Opisyal'
+    );
     expect(getDictionary('en').navbar.home).toBe('Home');
     expect(getDictionary('fil').navbar.home).toBe('Tahanan');
     expect(getDictionary('fil').navbar.services).toBe('Mga Serbisyo');

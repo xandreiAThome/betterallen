@@ -7,15 +7,11 @@ import BaseLayout from '../../../layouts/BaseLayout.astro';
 import Breadcrumbs from '../../../components/Breadcrumbs.astro';
 import { getContent, markdownContentFor, resolveContentImage } from '../../../lib/content-data';
 import { localePath } from '../../../lib/i18n';
-import { tourismCategory } from '../../../lib/routes';
+import { placePaths, tourismCategory } from '../../../lib/routes';
 
-export const getStaticPaths = (async () => {
-  const content = await getContent();
-  return content.places.map(place => ({
-    params: { category: place.categorySlug, place: place.slug },
-    props: { place },
-  }));
-}) satisfies GetStaticPaths;
+export const getStaticPaths = (async () =>
+  placePaths(await getContent())
+) satisfies GetStaticPaths;
 
 const { place } = Astro.props;
 const lp = (path: string) => localePath(Astro.currentLocale, path);

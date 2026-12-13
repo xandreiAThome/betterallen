@@ -7,15 +7,17 @@ import {
   YoutubeIcon,
 } from './BrandIcons';
 import type { Category } from '../lib/content';
+import type { LocaleDictionary } from '../lib/i18n';
 import { localePath, normalizeLocale } from '../lib/i18n';
 
-const { services, copyright, locale: localeProp } = Astro.props as {
+const { services, labels, locale: localeProp } = Astro.props as {
   services: Category[];
-  copyright: string;
+  labels: LocaleDictionary;
   locale?: string;
 };
 const lp = (path: string) =>
   localePath(normalizeLocale(localeProp ?? Astro.currentLocale), path);
+const { footer, navbar } = labels;
 
 const social = [
   { label: 'Facebook', href: 'https://facebook.com/govph', Icon: FacebookIcon },
@@ -34,7 +36,7 @@ const linkClass = 'text-sm text-gray-400 transition-colors hover:text-white';
         <div class="mb-4 flex items-center">
           <img
             src="/betterallen_navbar_white_text.webp"
-            alt="BetterAllen logo"
+            alt={footer.logoAlt}
             width="1235"
             height="230"
             class="mr-3 h-12 w-auto"
@@ -57,24 +59,24 @@ const linkClass = 'text-sm text-gray-400 transition-colors hover:text-white';
         </div>
       </div>
 
-      <nav aria-label="About">
-        <h3 class="mb-4 text-lg font-semibold">About</h3>
+      <nav aria-label={navbar.about}>
+        <h3 class="mb-4 text-lg font-semibold">{navbar.about}</h3>
         <ul class="space-y-2">
-          <li><a href={lp('/about/allen')} class={linkClass}>About Allen</a></li>
-          <li><a href={lp('/about/bettergov')} class={linkClass}>About BetterGov</a></li>
-          <li><a href={lp('/contact')} class={linkClass}>Contact Us</a></li>
+          <li><a href={lp('/about/allen')} class={linkClass}>{footer.aboutAllen}</a></li>
+          <li><a href={lp('/about/bettergov')} class={linkClass}>{footer.aboutBetterGov}</a></li>
+          <li><a href={lp('/contact')} class={linkClass}>{navbar.contact}</a></li>
           <li>
             <a href="https://discord.gg/mHtThpN8bT" class={linkClass} target="_blank" rel="noopener noreferrer">
-              Community Discord
+              {footer.communityDiscord}
             </a>
           </li>
         </ul>
       </nav>
 
-      <nav aria-label="Services">
-        <h3 class="mb-4 text-lg font-semibold">Services</h3>
+      <nav aria-label={navbar.services}>
+        <h3 class="mb-4 text-lg font-semibold">{navbar.services}</h3>
         <ul class="space-y-2">
-          <li><a href={lp('/services')} class={linkClass}>All Services</a></li>
+          <li><a href={lp('/services')} class={linkClass}>{footer.allServices}</a></li>
           {
             services.slice(0, 6).map(category => (
               <li>
@@ -84,34 +86,34 @@ const linkClass = 'text-sm text-gray-400 transition-colors hover:text-white';
               </li>
             ))
           }
-          <li><a href={lp('/government/hotlines')} class={linkClass}>Hotlines</a></li>
+          <li><a href={lp('/government/hotlines')} class={linkClass}>{navbar.hotlines}</a></li>
         </ul>
       </nav>
 
-      <nav aria-label="Government">
-        <h3 class="mb-4 text-lg font-semibold">Government</h3>
+      <nav aria-label={navbar.government}>
+        <h3 class="mb-4 text-lg font-semibold">{navbar.government}</h3>
         <ul class="space-y-2">
-          <li><a href={lp('/government/elected-officials')} class={linkClass}>Elected Officials</a></li>
-          <li><a href={lp('/government/municipal-offices')} class={linkClass}>Municipal Offices</a></li>
-          <li><a href={lp('/government/barangays')} class={linkClass}>Barangays</a></li>
+          <li><a href={lp('/government/elected-officials')} class={linkClass}>{footer.electedOfficials}</a></li>
+          <li><a href={lp('/government/municipal-offices')} class={linkClass}>{footer.municipalOffices}</a></li>
+          <li><a href={lp('/government/barangays')} class={linkClass}>{footer.barangays}</a></li>
           <li>
             <a href="https://transparency.betterallen.org" class={linkClass} target="_blank" rel="noopener noreferrer">
-              Transparency
+              {navbar.transparency}
             </a>
           </li>
           <li>
             <a href="https://data.gov.ph" class={linkClass} target="_blank" rel="noopener noreferrer">
-              Open Data
+              {footer.openData}
             </a>
           </li>
           <li>
             <a href="https://www.foi.gov.ph" class={linkClass} target="_blank" rel="noopener noreferrer">
-              Freedom of Information
+              {footer.freedomOfInformation}
             </a>
           </li>
           <li>
             <a href="https://www.officialgazette.gov.ph" class={linkClass} target="_blank" rel="noopener noreferrer">
-              Official Gazette
+              {footer.officialGazette}
             </a>
           </li>
         </ul>
@@ -120,7 +122,7 @@ const linkClass = 'text-sm text-gray-400 transition-colors hover:text-white';
 
     <div class="mt-8 border-t border-gray-800 pt-8">
       <div class="flex flex-col items-center justify-between md:flex-row">
-        <p class="mb-4 text-sm text-gray-400 md:mb-0">{copyright}</p>
+        <p class="mb-4 text-sm text-gray-400 md:mb-0">{footer.copyright}</p>
         <div class="flex space-x-6">
           <a
             href="https://github.com/xandreiAThome/betterallen"
@@ -128,14 +130,14 @@ const linkClass = 'text-sm text-gray-400 transition-colors hover:text-white';
             rel="noopener noreferrer"
             class="inline-flex items-center gap-1 text-sm text-gray-400 transition-colors hover:text-white"
           >
-            Contribute at GitHub
+            {footer.contributeAtGithub}
             <ExternalLink size={12} className="text-gray-600" aria-hidden="true" />
           </a>
           <a
             href="/sitemap-index.xml"
             class="text-sm text-gray-400 transition-colors hover:text-white"
           >
-            Sitemap
+            {footer.sitemap}
           </a>
         </div>
       </div>

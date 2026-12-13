@@ -1,29 +1,23 @@
 ---
 import { Image } from 'astro:assets';
 import { Card, CardContent } from '@bettergov/kapwa/card';
-import { BookOpen, Gavel, Landmark, Mail, Phone, ShieldCheck, Users } from 'lucide-react';
+import { BookOpen, Landmark, Mail, Phone, Users } from 'lucide-react';
 import GovernmentLayout from '../../../layouts/GovernmentLayout.astro';
+import ExecutiveCard from '../../../components/ExecutiveCard.astro';
 import { getContent, resolveContentImage } from '../../../lib/content-data';
 import { governmentListing } from '../../../lib/routes';
 import { toTitleCase } from '../../../lib/stringUtils';
-import type {
-  ExecutiveOfficial,
-  LegislativeOfficial,
-} from '../../../lib/content';
+import type { LegislativeOfficial } from '../../../lib/content';
 
 const content = await getContent();
-const executive = (governmentListing(content, 'executive', 'elected-officials')
-  ?.entries ?? []) as ExecutiveOfficial[];
-const legislative = (governmentListing(
-  content,
-  'legislative',
-  'elected-officials'
-)?.entries ?? []) as LegislativeOfficial[];
+const executive =
+  governmentListing(content, 'executive', 'elected-officials')?.entries ?? [];
+const legislative =
+  governmentListing(content, 'legislative', 'elected-officials')?.entries ??
+  [];
 const leaders = executive.filter(o => o.isElected !== false);
 
-const contactOf = (
-  contact: ExecutiveOfficial['contact'] | LegislativeOfficial['contact']
-) =>
+const contactOf = (contact: LegislativeOfficial['contact']) =>
   contact && typeof contact === 'object'
     ? contact
     : { phone: undefined, email: undefined };
@@ -53,110 +47,13 @@ const contactOf = (
 
       <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 md:gap-6">
         {
-          leaders.map(leader => {
-            const isMayor =
-              leader.slug?.includes('mayor') && !leader.slug.includes('vice');
-            const photo = resolveContentImage(
-              'government/elected-officials/executive',
-              leader.photo
-            );
-            const contact = contactOf(leader.contact);
-            return (
-              <Card className="group h-full border border-gray-200 bg-white shadow-sm transition-shadow hover:shadow-md">
-                <CardContent className="flex h-full flex-col items-center space-y-4 px-4 py-6 text-center">
-                  <div class="relative" aria-hidden="true">
-                    {photo ? (
-                      <Image
-                        src={photo}
-                        alt=""
-                        width={96}
-                        height={96}
-                        widths={[96, 192]}
-                        sizes="96px"
-                        class:list={[
-                          'h-24 w-24 rounded-full border-4 object-cover shadow-sm',
-                          isMayor
-                            ? 'border-primary-500'
-                            : 'border-secondary-400',
-                        ]}
-                      />
-                    ) : (
-                      <div
-                        class:list={[
-                          'flex h-24 w-24 items-center justify-center rounded-full border-4 shadow-sm',
-                          isMayor
-                            ? 'border-primary-500 bg-white text-primary-600'
-                            : 'border-secondary-400 bg-white text-secondary-700',
-                        ]}
-                      >
-                        {isMayor ? (
-                          <Landmark className="h-10 w-10" aria-hidden="true" />
-                        ) : (
-                          <Gavel className="h-10 w-10" aria-hidden="true" />
-                        )}
-                      </div>
-                    )}
-                    {isMayor && (
-                      <div class="absolute -bottom-1 -right-1 rounded-full border-2 border-white bg-primary-500 p-1.5 text-white shadow-md">
-                        <ShieldCheck className="h-4 w-4" aria-hidden="true" />
-                      </div>
-                    )}
-                  </div>
-                  <div class="w-full min-w-0 flex-1">
-                    <p class="mb-1.5 text-sm font-bold uppercase tracking-widest text-primary-600">
-                      {leader.office ?? 'Elected Official'}
-                    </p>
-                    <h3 class="mb-3 text-lg font-black leading-tight text-gray-900 md:text-xl">
-                      Hon. {toTitleCase(leader.name)}
-                    </h3>
-                    <span
-                      class:list={[
-                        'inline-flex items-center rounded-full px-3 py-1 text-xs font-bold uppercase tracking-wider',
-                        isMayor
-                          ? 'bg-primary-50 text-primary-700'
-                          : 'bg-secondary-100 text-secondary-700',
-                      ]}
-                      aria-label={`Role: ${leader.role}`}
-                    >
-                      {leader.role}
-                    </span>
-                  </div>
-                  {(contact.phone || contact.email) && (
-                    <div class="mt-2 w-full border-t border-gray-100 pt-4">
-                      <div class="flex flex-col gap-3 text-left">
-                        {contact.phone && (
-                          <div class="flex items-center gap-3">
-                            <Phone className="h-4 w-4 shrink-0 text-primary-600" aria-hidden="true" />
-                            <a href={`tel:${contact.phone}`} aria-label={`Call office: ${contact.phone}`} class="text-sm font-medium text-gray-900 hover:text-primary-600">
-                              {contact.phone}
-                            </a>
-                          </div>
-                        )}
-                        {contact.email && (
-                          <div class="flex items-center gap-3">
-                            <Mail className="h-4 w-4 shrink-0 text-primary-600" aria-hidden="true" />
-                            <a href={`mailto:${contact.email}`} aria-label={`Email: ${contact.email}`} class="text-sm font-medium text-gray-900 hover:text-primary-600 break-all">
-                              {contact.email}
-                            </a>
-                          </div>
-                        )}
-                      </div>
-                    </div>
-                  )}
-                  {leader.website && (
-                    <a
-                      href={leader.website}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      class="text-sm font-medium text-primary-600 hover:text-primary-700"
-                    >
-                      Website
-                    </a>
-                  )}
-                </CardContent>
-              </Card>
-            );
-          })
+          leaders.map(leader => (
+            <ExecutiveCard
+              official={leader}
+              showContact
+              headingLevel="h3"
+            />
+          ))
         }
       </div>
     </section>
