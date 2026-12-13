@@ -1,5 +1,5 @@
 // src/components/ui/SearchInput.tsx
-import { InputHTMLAttributes, ReactNode } from 'react';
+import type { InputHTMLAttributes, ReactNode } from 'react';
 
 import { SearchIcon, XIcon } from 'lucide-react';
 

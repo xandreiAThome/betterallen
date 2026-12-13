@@ -12,7 +12,7 @@ import {
   IdCard,
   LandPlot,
   Landmark,
-  LucideIcon,
+  type LucideIcon,
   Megaphone,
   Monitor,
   Package,

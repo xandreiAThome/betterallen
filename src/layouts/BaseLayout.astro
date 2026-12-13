@@ -1,0 +1,20 @@
+---
+import SeoHead from '../components/SeoHead.astro';
+import '../styles/global.css';
+
+const { title, description } = Astro.props;
+const lang = Astro.currentLocale ?? 'en';
+const path = Astro.url.pathname;
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <SeoHead title={title} description={description} path={path} />
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>

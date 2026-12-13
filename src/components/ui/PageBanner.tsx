@@ -1,5 +1,5 @@
 import Breadcrumbs from './Breadcrumbs';
-import { ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { Heading } from './Heading';
 import { Text } from './Text';
 

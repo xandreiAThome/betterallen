@@ -1,8 +1,8 @@
 import {
-  HTMLAttributes,
-  ImgHTMLAttributes,
-  ReactNode,
   forwardRef,
+  type HTMLAttributes,
+  type ImgHTMLAttributes,
+  type ReactNode,
 } from 'react';
 
 import {
