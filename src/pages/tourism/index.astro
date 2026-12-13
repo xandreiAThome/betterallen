@@ -1,7 +1,8 @@
 ---
 import { Image } from 'astro:assets';
 import { Card, CardContent } from '@bettergov/kapwa/card';
-import { Facebook, MapPin } from 'lucide-react';
+import { MapPin } from 'lucide-react';
+import { FacebookIcon } from '../../components/BrandIcons';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ContentIcon from '../../components/ContentIcon';
 import { getContent, resolveContentImage } from '../../lib/content-data';
@@ -80,7 +81,7 @@ const description =
         aria-label="Follow Allen Tourism on Facebook"
         class="inline-flex items-center gap-2 rounded-md bg-white px-6 py-3 text-base font-semibold text-primary-700 sm:text-lg"
       >
-        <Facebook aria-hidden="true" className="h-5 w-5" />
+        <FacebookIcon aria-hidden="true" className="h-5 w-5" />
         Follow @allensamartourism
       </a>
     </div>

@@ -3,8 +3,8 @@
  *
  * Build-time only: importing this module pulls in the full icon set, so
  * never import it from a React Island or browser bundle. Content schemas
- * use it to reject unknown icon names at build time instead of the old
- * silent fallback in `resolveLucideIcon` (`src/lib/utils.ts`).
+ * use it to reject unknown icon names at build time instead of the
+ * old silent icon fallback the SPA used.
  */
 import { icons } from 'lucide-react';
 

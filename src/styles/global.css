@@ -219,7 +219,7 @@
 }
 
 /* Shared semantic tokens for kapwa primitives and retained shadcn
- * copied-source components (carousel, sonner). --primary/--ring are
+ * copied-source components (carousel). --primary/--ring are
  * the Allen blue; surfaces stay neutral so bg-primary is the brand
  * action color in both libraries. */
 :root {

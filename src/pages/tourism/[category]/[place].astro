@@ -1,6 +1,7 @@
 ---
 import { Image } from 'astro:assets';
-import { Facebook, MapPin, Phone } from 'lucide-react';
+import { MapPin, Phone } from 'lucide-react';
+import { FacebookIcon } from '../../../components/BrandIcons';
 import type { GetStaticPaths } from 'astro';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import Breadcrumbs from '../../../components/Breadcrumbs.astro';
@@ -138,7 +139,7 @@ const ogImage = image ? image.src : place.image;
               aria-label={`Visit ${place.name} social media page in a new tab`}
               class="inline-flex items-center gap-2 rounded-lg border border-gray-300 px-5 py-2.5 font-semibold text-gray-800 hover:border-primary-300"
             >
-              <Facebook className="h-4 w-4" aria-hidden="true" />
+              <FacebookIcon className="h-4 w-4" aria-hidden="true" />
               Social Media
             </a>
           )
