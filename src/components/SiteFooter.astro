@@ -1,0 +1,132 @@
+---
+import { ExternalLink, Facebook, Instagram, Twitter, Youtube } from 'lucide-react';
+import type { Category } from '../lib/content';
+
+const { services, copyright } = Astro.props as {
+  services: Category[];
+  copyright: string;
+};
+
+const social = [
+  { label: 'Facebook', href: 'https://facebook.com/govph', Icon: Facebook },
+  { label: 'Twitter', href: 'https://twitter.com/govph', Icon: Twitter },
+  { label: 'Instagram', href: 'https://instagram.com/govph', Icon: Instagram },
+  { label: 'YouTube', href: 'https://youtube.com/govph', Icon: Youtube },
+];
+
+const linkClass = 'text-sm text-gray-400 transition-colors hover:text-white';
+---
+
+<footer class="bg-gray-900 text-white">
+  <div class="container mx-auto px-4 pb-8 pt-12">
+    <div class="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-4">
+      <div>
+        <div class="mb-4 flex items-center">
+          <img
+            src="/betterallen_navbar_white_text.webp"
+            alt="BetterAllen logo"
+            class="mr-3 h-12 w-auto"
+          />
+        </div>
+        <div class="flex space-x-4">
+          {
+            social.map(({ label, href, Icon }) => (
+              <a
+                href={href}
+                aria-label={label}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="text-gray-400 transition-colors hover:text-white"
+              >
+                <Icon className="h-5 w-5" aria-hidden="true" />
+              </a>
+            ))
+          }
+        </div>
+      </div>
+
+      <nav aria-label="About">
+        <h3 class="mb-4 text-lg font-semibold">About</h3>
+        <ul class="space-y-2">
+          <li><a href="/about/allen" class={linkClass}>About Allen</a></li>
+          <li><a href="/about/bettergov" class={linkClass}>About BetterGov</a></li>
+          <li><a href="/contact" class={linkClass}>Contact Us</a></li>
+          <li>
+            <a href="https://discord.gg/mHtThpN8bT" class={linkClass} target="_blank" rel="noopener noreferrer">
+              Community Discord
+            </a>
+          </li>
+        </ul>
+      </nav>
+
+      <nav aria-label="Services">
+        <h3 class="mb-4 text-lg font-semibold">Services</h3>
+        <ul class="space-y-2">
+          <li><a href="/services" class={linkClass}>All Services</a></li>
+          {
+            services.slice(0, 6).map(category => (
+              <li>
+                <a href={`/services/${category.slug}`} class={linkClass}>
+                  {category.name}
+                </a>
+              </li>
+            ))
+          }
+          <li><a href="/government/hotlines" class={linkClass}>Hotlines</a></li>
+        </ul>
+      </nav>
+
+      <nav aria-label="Government">
+        <h3 class="mb-4 text-lg font-semibold">Government</h3>
+        <ul class="space-y-2">
+          <li><a href="/government/elected-officials" class={linkClass}>Elected Officials</a></li>
+          <li><a href="/government/municipal-offices" class={linkClass}>Municipal Offices</a></li>
+          <li><a href="/government/barangays" class={linkClass}>Barangays</a></li>
+          <li>
+            <a href="https://transparency.betterallen.org" class={linkClass} target="_blank" rel="noopener noreferrer">
+              Transparency
+            </a>
+          </li>
+          <li>
+            <a href="https://data.gov.ph" class={linkClass} target="_blank" rel="noopener noreferrer">
+              Open Data
+            </a>
+          </li>
+          <li>
+            <a href="https://www.foi.gov.ph" class={linkClass} target="_blank" rel="noopener noreferrer">
+              Freedom of Information
+            </a>
+          </li>
+          <li>
+            <a href="https://www.officialgazette.gov.ph" class={linkClass} target="_blank" rel="noopener noreferrer">
+              Official Gazette
+            </a>
+          </li>
+        </ul>
+      </nav>
+    </div>
+
+    <div class="mt-8 border-t border-gray-800 pt-8">
+      <div class="flex flex-col items-center justify-between md:flex-row">
+        <p class="mb-4 text-sm text-gray-400 md:mb-0">{copyright}</p>
+        <div class="flex space-x-6">
+          <a
+            href="https://github.com/xandreiAThome/betterallen"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center gap-1 text-sm text-gray-400 transition-colors hover:text-white"
+          >
+            Contribute at GitHub
+            <ExternalLink size={12} className="text-gray-600" aria-hidden="true" />
+          </a>
+          <a
+            href="/sitemap-index.xml"
+            class="text-sm text-gray-400 transition-colors hover:text-white"
+          >
+            Sitemap
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</footer>

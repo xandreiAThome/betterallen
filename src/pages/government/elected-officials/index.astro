@@ -1,0 +1,248 @@
+---
+import { Image } from 'astro:assets';
+import { Card, CardContent } from '@bettergov/kapwa/card';
+import { BookOpen, Gavel, Landmark, Mail, Phone, ShieldCheck, Users } from 'lucide-react';
+import GovernmentLayout from '../../../layouts/GovernmentLayout.astro';
+import { getContent, resolveContentImage } from '../../../lib/content-data';
+import { governmentListing } from '../../../lib/routes';
+import { toTitleCase } from '../../../lib/stringUtils';
+import type {
+  ExecutiveOfficial,
+  LegislativeOfficial,
+} from '../../../lib/content';
+
+const content = await getContent();
+const executive = (governmentListing(content, 'executive', 'elected-officials')
+  ?.entries ?? []) as ExecutiveOfficial[];
+const legislative = (governmentListing(
+  content,
+  'legislative',
+  'elected-officials'
+)?.entries ?? []) as LegislativeOfficial[];
+const leaders = executive.filter(o => o.isElected !== false);
+
+const contactOf = (
+  contact: ExecutiveOfficial['contact'] | LegislativeOfficial['contact']
+) =>
+  contact && typeof contact === 'object'
+    ? contact
+    : { phone: undefined, email: undefined };
+---
+
+<GovernmentLayout
+  title="Elected Officials"
+  description="Meet the elected officials of the municipality."
+  bannerTitle="Elected Officials"
+  bannerDescription="The elected leadership of the Executive and Legislative branches, responsible for policy implementation and law-making."
+>
+  <main aria-label="Elected officials directory">
+    <section aria-label="Executive Branch">
+      <div class="mb-6 text-center">
+        <h2 class="text-3xl font-bold">Elected Officials</h2>
+        <p class="mx-auto mt-2 max-w-lg text-gray-600">
+          The elected leaders and legislative body of the Municipal Government.
+        </p>
+      </div>
+
+      <div class="mb-5 flex items-center gap-3 border-b border-gray-100 pb-4">
+        <Landmark className="h-4 w-4 shrink-0 text-primary-500" aria-hidden="true" />
+        <h2 class="text-xs font-bold uppercase tracking-widest text-gray-500">
+          Executive Branch
+        </h2>
+      </div>
+
+      <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 md:gap-6">
+        {
+          leaders.map(leader => {
+            const isMayor =
+              leader.slug?.includes('mayor') && !leader.slug.includes('vice');
+            const photo = resolveContentImage(
+              'government/elected-officials/executive',
+              leader.photo
+            );
+            const contact = contactOf(leader.contact);
+            return (
+              <Card className="group h-full border border-gray-200 bg-white shadow-sm transition-shadow hover:shadow-md">
+                <CardContent className="flex h-full flex-col items-center space-y-4 px-4 py-6 text-center">
+                  <div class="relative" aria-hidden="true">
+                    {photo ? (
+                      <Image
+                        src={photo}
+                        alt=""
+                        width={96}
+                        height={96}
+                        class:list={[
+                          'h-24 w-24 rounded-full border-4 object-cover shadow-sm',
+                          isMayor
+                            ? 'border-primary-500'
+                            : 'border-secondary-400',
+                        ]}
+                      />
+                    ) : (
+                      <div
+                        class:list={[
+                          'flex h-24 w-24 items-center justify-center rounded-full border-4 shadow-sm',
+                          isMayor
+                            ? 'border-primary-500 bg-white text-primary-600'
+                            : 'border-secondary-400 bg-white text-secondary-700',
+                        ]}
+                      >
+                        {isMayor ? (
+                          <Landmark className="h-10 w-10" aria-hidden="true" />
+                        ) : (
+                          <Gavel className="h-10 w-10" aria-hidden="true" />
+                        )}
+                      </div>
+                    )}
+                    {isMayor && (
+                      <div class="absolute -bottom-1 -right-1 rounded-full border-2 border-white bg-primary-500 p-1.5 text-white shadow-md">
+                        <ShieldCheck className="h-4 w-4" aria-hidden="true" />
+                      </div>
+                    )}
+                  </div>
+                  <div class="w-full min-w-0 flex-1">
+                    <p class="mb-1.5 text-sm font-bold uppercase tracking-widest text-primary-600">
+                      {leader.office ?? 'Elected Official'}
+                    </p>
+                    <h3 class="mb-3 text-lg font-black leading-tight text-gray-900 md:text-xl">
+                      Hon. {toTitleCase(leader.name)}
+                    </h3>
+                    <span
+                      class:list={[
+                        'inline-flex items-center rounded-full px-3 py-1 text-xs font-bold uppercase tracking-wider',
+                        isMayor
+                          ? 'bg-primary-50 text-primary-700'
+                          : 'bg-secondary-100 text-secondary-700',
+                      ]}
+                      aria-label={`Role: ${leader.role}`}
+                    >
+                      {leader.role}
+                    </span>
+                  </div>
+                  {(contact.phone || contact.email) && (
+                    <div class="mt-2 w-full border-t border-gray-100 pt-4">
+                      <div class="flex flex-col gap-3 text-left">
+                        {contact.phone && (
+                          <div class="flex items-center gap-3">
+                            <Phone className="h-4 w-4 shrink-0 text-primary-600" aria-hidden="true" />
+                            <a href={`tel:${contact.phone}`} aria-label={`Call office: ${contact.phone}`} class="text-sm font-medium text-gray-900 hover:text-primary-600">
+                              {contact.phone}
+                            </a>
+                          </div>
+                        )}
+                        {contact.email && (
+                          <div class="flex items-center gap-3">
+                            <Mail className="h-4 w-4 shrink-0 text-primary-600" aria-hidden="true" />
+                            <a href={`mailto:${contact.email}`} aria-label={`Email: ${contact.email}`} class="text-sm font-medium text-gray-900 hover:text-primary-600 break-all">
+                              {contact.email}
+                            </a>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  )}
+                  {leader.website && (
+                    <a
+                      href={leader.website}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="text-sm font-medium text-primary-600 hover:text-primary-700"
+                    >
+                      Website
+                    </a>
+                  )}
+                </CardContent>
+              </Card>
+            );
+          })
+        }
+      </div>
+    </section>
+
+    {
+      legislative.length > 0 && (
+        <section aria-label="Sangguniang Bayan - Legislative Branch" class="mt-12">
+          <div class="mb-5 flex items-center gap-3 border-b border-gray-100 pb-4">
+            <Users className="h-4 w-4 shrink-0 text-primary-500" aria-hidden="true" />
+            <h2 class="text-xs font-bold uppercase tracking-widest text-gray-500">
+              Sangguniang Bayan
+            </h2>
+          </div>
+          <div class="grid grid-cols-1 items-stretch gap-3 md:grid-cols-2 md:gap-5 xl:grid-cols-3">
+            {legislative.map(member => {
+              const contact = contactOf(member.contact);
+              const photo = resolveContentImage(
+                'government/elected-officials/legislative',
+                member.photo
+              );
+              return (
+                <Card className="group flex h-full cursor-pointer flex-col border border-gray-200 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-xl">
+                  <CardContent className="flex h-full flex-col space-y-3 p-4 md:p-5">
+                    {
+                      photo && (
+                        <Image
+                          src={photo}
+                          alt=""
+                          width={64}
+                          height={64}
+                          class="h-16 w-16 rounded-full object-cover"
+                        />
+                      )
+                    }
+                    <div>
+                      <p class="mb-0.5 text-xs font-bold uppercase tracking-widest text-primary-700">
+                        {member.position || 'SB Member'}
+                        {member.sb_role ? ` · ${member.sb_role}` : ''}
+                      </p>
+                      <h3 class="text-base font-bold leading-tight text-gray-900">
+                        Hon. {toTitleCase(member.name)}
+                      </h3>
+                      {member.term && (
+                        <p class="text-xs text-gray-500">Term: {member.term}</p>
+                      )}
+                    </div>
+                    {(member.committee_chair?.length ?? 0) > 0 ? (
+                      <div class="flex flex-col gap-1.5">
+                        <div class="flex items-center gap-2">
+                          <BookOpen className="h-3.5 w-3.5 shrink-0 text-primary-600" aria-hidden="true" />
+                          <span class="text-xs font-bold uppercase tracking-widest text-gray-600">
+                            Committee Chair
+                          </span>
+                        </div>
+                        <ul class="list-disc pl-5 marker:text-gray-300">
+                          {(member.committee_chair ?? []).map(committee => (
+                            <li class="text-[12px] font-medium leading-snug text-gray-800">
+                              {toTitleCase(committee)}
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    ) : (
+                      <div class="flex-1" />
+                    )}
+                    {(contact.phone || contact.email) && (
+                      <div class="mt-auto flex flex-col gap-2 border-t border-gray-100 pt-3">
+                        {contact.phone && (
+                          <a href={`tel:${contact.phone}`} aria-label={`Call: ${contact.phone}`} class="flex items-center gap-2 text-sm font-semibold text-gray-900 hover:text-primary-600">
+                            <Phone className="h-3 w-3 shrink-0" aria-hidden="true" />
+                            {contact.phone}
+                          </a>
+                        )}
+                        {contact.email && (
+                          <a href={`mailto:${contact.email}`} aria-label={`Email: ${contact.email}`} class="flex items-center gap-2 text-sm font-semibold text-gray-900 hover:text-primary-600">
+                            <Mail className="h-3 w-3 shrink-0" aria-hidden="true" />
+                            {contact.email}
+                          </a>
+                        )}
+                      </div>
+                    )}
+                  </CardContent>
+                </Card>
+              );
+            })}
+          </div>
+        </section>
+      )
+    }
+  </main>
+</GovernmentLayout>

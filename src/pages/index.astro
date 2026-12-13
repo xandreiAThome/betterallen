@@ -1,11 +1,355 @@
 ---
+import { Image } from 'astro:assets';
+import { Card, CardContent } from '@bettergov/kapwa/card';
+import { ArrowRight, Clock, Gavel, Globe, Landmark, MapPin, Phone, ShieldCheck } from 'lucide-react';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import ScaffoldCard from '../components/ScaffoldCard';
+import TourismCard from '../components/TourismCard.astro';
+import ContentIcon from '../components/ContentIcon';
+import {
+  getAboutAllen,
+  getAboutBetterGov,
+  getContent,
+  getUiStrings,
+  resolveContentImage,
+} from '../lib/content-data';
+import {
+  categoriesForSection,
+  governmentListing,
+} from '../lib/routes';
+import type { ExecutiveOfficial, Hotline } from '../lib/content';
+import popularServices from '../data/popularService.json';
+
+const content = await getContent();
+const ui = await getUiStrings();
+const allen = await getAboutAllen();
+const bettergov = await getAboutBetterGov();
+
+const tourismCategories = categoriesForSection(content, 'tourism');
+const tourismCategory = (slug: string) =>
+  tourismCategories.find(c => c.slug === slug);
+
+// Preview places: `preview: true` entries, as the old home section did.
+const previewPlaces = content.places.filter(p => p.preview).slice(0, 3);
+
+const executive = (governmentListing(content, 'executive', 'elected-officials')
+  ?.entries ?? []) as ExecutiveOfficial[];
+const mayor = executive.find(
+  o => o.slug?.includes('mayor') && !o.slug.includes('vice')
+);
+const viceMayor = executive.find(o => o.slug?.includes('vice'));
+
+const leaderImage = (official: ExecutiveOfficial) =>
+  resolveContentImage(
+    'government/elected-officials/executive',
+    official.photo
+  );
+
+const hotlines = (governmentListing(content, 'hotline', 'hotlines')
+  ?.entries ?? []) as Hotline[];
+const firstHotline = hotlines[0];
+
+const description =
+  'Community-driven portal for the Municipality of Allen. Discover tourism attractions, government services, and local information for residents and visitors.';
 ---
 
-<BaseLayout>
-  <main class="mx-auto max-w-3xl px-6 py-16">
-    <h1 class="mb-6 text-4xl font-bold">Municipality of Allen</h1>
-    <ScaffoldCard />
+<BaseLayout
+  title="Home"
+  description={description}
+  keywords="government, tourism, services, attractions, local government"
+>
+  <main class="grow">
+    <!-- Hero -->
+    <section
+      class="bg-linear-to-r from-primary-600 to-primary-700 py-12 text-white md:py-24"
+      aria-label="Welcome"
+    >
+      <div class="container mx-auto max-w-7xl px-4">
+        <div class="grid grid-cols-1 items-center gap-8 lg:grid-cols-2">
+          <div class="animate-fade-in">
+            <p class="font-bold uppercase">Welcome to</p>
+            <h1 class="text-4xl font-bold leading-tight md:text-5xl">
+              {ui.hero.title}
+            </h1>
+            <p class="mt-3 max-w-lg text-primary-100">{ui.hero.subtitle}</p>
+            <div class="mt-8 flex flex-wrap gap-4">
+              <a
+                href="/services"
+                class="rounded-lg bg-white px-6 py-3 font-semibold text-primary-600 transition-all duration-200 hover:-translate-y-1 hover:bg-gray-100"
+              >
+                <ArrowRight className="mr-2 inline h-5 w-5" aria-hidden="true" />
+                {ui.hero.browse_services}
+              </a>
+              <a
+                href="/contact"
+                class="rounded-lg border-2 border-white px-6 py-3 font-semibold text-white transition-colors hover:bg-white hover:text-primary-600"
+              >
+                {ui.hero.contact_us}
+              </a>
+            </div>
+          </div>
+
+          <div class="rounded-2xl bg-white p-6 text-gray-900 shadow-2xl">
+            <h2 class="mb-4 text-sm font-medium text-gray-700">
+              {ui.hero.popular_services}
+            </h2>
+            <div class="grid grid-cols-3 gap-2">
+              {
+                popularServices.popularCategories.map(category => (
+                  <a
+                    href={`/services/${category.slug}`}
+                    class={`flex flex-col items-center justify-center rounded-lg p-4 transition-transform hover:scale-105 ${category.color}`}
+                  >
+                    <ContentIcon name={category.icon} className="mb-2 h-8 w-8" />
+                    <span class="text-center text-sm font-medium sm:text-base">
+                      {category.label}
+                    </span>
+                  </a>
+                ))
+              }
+            </div>
+            <p class="mt-4 text-sm text-gray-500">
+              Browse services by category, or use the services index to find
+              a document.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tourism preview -->
+    {
+      previewPlaces.length > 0 && (
+        <section class="border-0.5 border-gray-100 bg-gray-50 py-12" aria-label="Tourism preview">
+          <div class="mx-auto max-w-7xl px-4 sm:px-6">
+            <p class="mb-2 flex items-center gap-1 text-md font-bold uppercase tracking-wider text-primary-600">
+              <MapPin aria-hidden="true" className="h-4 w-4" /> Tourism
+            </p>
+            <h2 class="text-2xl font-bold md:text-3xl">Discover Allen</h2>
+            <p class="mb-6 text-gray-600">
+              Discover the best places to visit, stay, and dine in Allen.
+            </p>
+            <h3 class="mb-6 text-xl font-bold">Popular Spots in Allen</h3>
+            <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {previewPlaces.map(place => (
+                <TourismCard
+                  place={place}
+                  category={tourismCategory(place.categorySlug)}
+                />
+              ))}
+            </div>
+            <div class="mt-8 text-center">
+              <a
+                href="/tourism"
+                class="group inline-flex items-center text-primary-600 transition-all hover:text-primary-700"
+              >
+                View All
+                <span aria-hidden="true" class="ml-1 transition-transform group-hover:translate-x-1">→</span>
+              </a>
+            </div>
+          </div>
+        </section>
+      )
+    }
+
+    <!-- Government activity -->
+    <section class="bg-white py-12" aria-label="Government leadership">
+      <div class="mx-auto max-w-7xl px-4 sm:px-6">
+        <h2 class="text-2xl font-bold md:text-3xl">{ui.governmentActivity.title}</h2>
+        <p class="mb-6 text-gray-600">{ui.governmentActivity.description}</p>
+        <h3 class="mb-6 mt-8 text-xl font-bold">Local Chief Executives</h3>
+
+        {(mayor || viceMayor) && (
+          <div class="mb-8 grid grid-cols-1 gap-6 sm:grid-cols-2">
+            {[
+              { official: mayor, isMayor: true },
+              { official: viceMayor, isMayor: false },
+            ]
+              .filter((x): x is { official: ExecutiveOfficial; isMayor: boolean } => !!x.official)
+              .map(({ official, isMayor }) => {
+                const photo = leaderImage(official);
+                return (
+                  <Card className="group h-full border border-gray-200 bg-white shadow-sm transition-shadow hover:shadow-md">
+                    <a
+                      href="/government/elected-officials"
+                      aria-label={`View ${official.role} information`}
+                      class="inline-flex h-full w-full justify-center"
+                    >
+                      <CardContent className="flex h-full flex-col items-center space-y-4 px-4 py-6 text-center">
+                        <div class="relative">
+                          {
+                            photo ? (
+                              <Image
+                                src={photo}
+                                alt={`${official.name}, ${official.role}`}
+                                width={96}
+                                height={96}
+                                class="h-24 w-24 rounded-full border-4 border-primary-500 object-cover"
+                              />
+                            ) : isMayor ? (
+                              <div class="flex h-24 w-24 items-center justify-center rounded-full border-4 border-primary-500 bg-white text-primary-600 shadow-sm">
+                                <Landmark className="h-10 w-10" aria-hidden="true" />
+                              </div>
+                            ) : (
+                              <div class="flex h-24 w-24 items-center justify-center rounded-full border-4 border-secondary-400 bg-white text-secondary-700 shadow-sm">
+                                <Gavel className="h-10 w-10" aria-hidden="true" />
+                              </div>
+                            )
+                          }
+                          {isMayor && (
+                            <div class="absolute -bottom-1 -right-1 rounded-full border-2 border-white bg-primary-500 p-1.5 text-white shadow-md">
+                              <ShieldCheck className="h-4 w-4" aria-hidden="true" />
+                            </div>
+                          )}
+                        </div>
+                        <div class="w-full min-w-0 flex-1">
+                          <p class="mb-1.5 text-[10px] font-bold uppercase tracking-widest text-primary-600">
+                            {official.office ?? official.role}
+                          </p>
+                          <h4 class="mb-3 text-lg font-black leading-tight text-gray-900 md:text-xl">
+                            Hon. {official.name}
+                          </h4>
+                          <span
+                            class={`inline-flex items-center rounded-full px-3 py-1 text-xs font-bold uppercase tracking-wider ${isMayor ? 'bg-primary-50 text-primary-700' : 'bg-secondary-100 text-secondary-700'}`}
+                          >
+                            {official.role}
+                          </span>
+                        </div>
+                      </CardContent>
+                    </a>
+                  </Card>
+                );
+              })}
+          </div>
+        )}
+
+        <h3 class="mb-6 mt-8 text-xl font-bold">Government Departments</h3>
+        <div class="grid gap-4 md:grid-cols-3">
+          {categoriesForSection(content, 'government')
+            .filter(c => c.slug !== 'hotlines')
+            .map(branch => (
+              <a
+                href={`/government/${branch.slug}`}
+                class="flex items-center gap-4 rounded-2xl border border-gray-200 bg-white p-4 shadow-sm transition-all hover:border-primary-200"
+              >
+                <span class="rounded-xl bg-primary-50 p-2.5 text-primary-600">
+                  <ContentIcon name={branch.icon} className="h-6 w-6" />
+                </span>
+                <span>
+                  <span class="block text-base font-bold text-gray-900">{branch.name}</span>
+                  <span class="block text-sm text-gray-500">{branch.description}</span>
+                </span>
+              </a>
+            ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- About -->
+    <section class="bg-gray-50 py-12" aria-label="About Allen and BetterGov">
+      <div class="mx-auto max-w-7xl px-4 sm:px-6">
+        <p class="mb-1 text-xs font-bold uppercase tracking-widest text-primary-500">
+          Get to Know Us
+        </p>
+        <h2 class="text-2xl font-bold text-gray-900 md:text-3xl">
+          About Allen &amp; BetterGov
+        </h2>
+        <p class="mb-8 mt-2 text-gray-500">
+          Learn about the municipality behind this website and the volunteer
+          initiative that built it.
+        </p>
+        <div class="flex flex-col gap-4 sm:grid sm:grid-cols-2 sm:gap-6">
+          <Card className="h-full border-gray-200 bg-white transition-all duration-200 hover:-translate-y-1 hover:border-primary-200">
+            <CardContent className="flex h-full flex-col justify-between p-8">
+              <div>
+                <div class="mb-5 inline-flex h-10 w-10 items-center justify-center rounded-xl bg-primary-600" aria-hidden="true">
+                  <MapPin className="h-5 w-5 text-white" aria-hidden="true" />
+                </div>
+                <h3 class="mb-2 text-xl font-bold text-gray-900">
+                  {allen.name}, {allen.province}
+                </h3>
+                <p class="text-sm leading-relaxed text-gray-500">{allen.card_description}</p>
+              </div>
+              <a href="/about/allen" class="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-primary-600 hover:text-primary-500" aria-label="Learn more about Allen">
+                Learn about Allen →
+              </a>
+            </CardContent>
+          </Card>
+
+          <Card className="h-full bg-primary-600 transition-all duration-200 hover:-translate-y-1 hover:bg-primary-500">
+            <CardContent className="flex h-full flex-col justify-between p-8">
+              <div>
+                <div class="mb-5 inline-flex h-10 w-10 items-center justify-center rounded-xl bg-white/20" aria-hidden="true">
+                  <Globe className="h-5 w-5 text-white" aria-hidden="true" />
+                </div>
+                <h3 class="mb-2 text-xl font-bold text-white">{bettergov.name}</h3>
+                <p class="text-sm leading-relaxed text-primary-100">{bettergov.card_description}</p>
+              </div>
+              <a href="/about/bettergov" class="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-white hover:text-primary-100" aria-label="Learn more about BetterGov">
+                Learn about BetterGov →
+              </a>
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+    </section>
+
+    <!-- Contact preview -->
+    <section class="bg-white py-16" aria-label="Contact information">
+      <div class="mx-auto max-w-7xl px-4 sm:px-6">
+        <div class="mb-10 flex flex-col justify-between md:flex-row">
+          <div>
+            <h2 class="text-2xl font-bold text-gray-900 md:text-3xl">Contact Us</h2>
+            <p class="text-gray-600">Get in touch or access emergency hotlines.</p>
+          </div>
+          <a href="/contact" class="group hidden items-center font-medium text-primary-600 hover:text-primary-700 sm:inline-flex" aria-label="View all contact information">
+            View All
+            <span aria-hidden="true" class="ml-1 transition-transform group-hover:translate-x-1">→</span>
+          </a>
+        </div>
+
+        <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
+          <Card>
+            <CardContent className="pt-6">
+              <div class="flex items-center space-x-4">
+                <div class="flex h-12 w-12 items-center justify-center rounded-full bg-primary-100 text-primary-600" aria-hidden="true">
+                  <Clock className="h-6 w-6" aria-hidden="true" />
+                </div>
+                <div>
+                  <h3 class="text-lg font-medium text-gray-900">Office Hours</h3>
+                  <p class="text-sm text-gray-600 sm:text-base">Monday - Friday, 8:00 AM - 5:00 PM</p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          {
+            firstHotline && (
+              <Card>
+                <CardContent className="pt-6">
+                  <div class="flex items-center space-x-4">
+                    <div class="flex h-12 w-12 items-center justify-center rounded-full bg-red-50 text-red-600" aria-hidden="true">
+                      <Phone className="h-6 w-6" aria-hidden="true" />
+                    </div>
+                    <div>
+                      <h3 class="text-lg font-medium text-gray-900">Emergency Hotlines</h3>
+                      <a href="/government/hotlines" class="text-sm text-gray-600 hover:text-primary-600 sm:text-base">
+                        {firstHotline.name}: {firstHotline.number} — view all hotlines
+                      </a>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            )
+          }
+        </div>
+
+        <div class="mt-8 text-center md:hidden">
+          <a href="/contact" aria-label="View all contact information" class="group inline-flex items-center font-medium text-primary-600 hover:text-primary-700">
+            View All
+            <span aria-hidden="true" class="ml-1 transition-transform group-hover:translate-x-1">→</span>
+          </a>
+        </div>
+      </div>
+    </section>
   </main>
 </BaseLayout>

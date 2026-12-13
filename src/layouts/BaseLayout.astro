@@ -1,10 +1,38 @@
 ---
 import SeoHead from '../components/SeoHead.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import { getContent, getUiStrings } from '../lib/content-data';
+import { governmentListing, categoriesForSection } from '../lib/routes';
+import type { Hotline } from '../lib/content';
 import '../styles/global.css';
 
-const { title, description } = Astro.props;
+const {
+  title,
+  description,
+  keywords,
+  image,
+  type,
+  chrome = true,
+} = Astro.props as {
+  title?: string;
+  description?: string;
+  keywords?: string;
+  image?: string;
+  type?: string;
+  chrome?: boolean;
+};
 const lang = Astro.currentLocale ?? 'en';
-const path = Astro.url.pathname;
+// Canonical URLs have no trailing slash (except home), matching the
+// pre-Astro SEO builder; Astro's pathname includes one for folders.
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+
+const content = chrome ? await getContent() : null;
+const ui = chrome ? await getUiStrings() : null;
+const hotlines = content
+  ? ((governmentListing(content, 'hotline', 'hotlines')?.entries ??
+      []) as Hotline[])
+  : [];
 ---
 
 <!doctype html>
@@ -12,9 +40,36 @@ const path = Astro.url.pathname;
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <SeoHead title={title} description={description} path={path} />
+    <SeoHead
+      title={title}
+      description={description}
+      keywords={keywords}
+      image={image}
+      path={path}
+      type={type}
+    />
   </head>
-  <body>
-    <slot />
+  <body class="flex min-h-screen flex-col">
+    {
+      chrome && content && ui && (
+        <SiteHeader
+          services={categoriesForSection(content, 'services')}
+          government={categoriesForSection(content, 'government')}
+          hotlines={hotlines}
+          labels={ui.navbar}
+        />
+      )
+    }
+    <div class="grow">
+      <slot />
+    </div>
+    {
+      chrome && content && ui && (
+        <SiteFooter
+          services={categoriesForSection(content, 'services')}
+          copyright={ui.footer.copyright}
+        />
+      )
+    }
   </body>
 </html>

@@ -1,0 +1,56 @@
+---
+import { Card, CardContent } from '@bettergov/kapwa/card';
+import GovernmentLayout from '../../../layouts/GovernmentLayout.astro';
+import ContentIcon from '../../../components/ContentIcon';
+import { getContent } from '../../../lib/content-data';
+import { governmentListing } from '../../../lib/routes';
+import type { Hotline } from '../../../lib/content';
+
+const content = await getContent();
+const hotlines = (governmentListing(content, 'hotline', 'hotlines')
+  ?.entries ?? []) as Hotline[];
+---
+
+<GovernmentLayout
+  title="Hotlines"
+  description="Emergency and municipal hotline numbers for the Municipality of Allen."
+  keywords="hotlines, emergency contacts, police, fire, hospital, Allen"
+  bannerTitle="Hotlines"
+  bannerDescription="Emergency and municipal hotline numbers for the Municipality of Allen."
+>
+  <main aria-label="Hotlines directory">
+    <div class="mb-6 text-center">
+      <h2 class="text-3xl font-bold">Hotlines</h2>
+      <p class="mx-auto mt-2 max-w-lg text-gray-600">
+        Emergency and municipal hotline numbers. Tap a number to call.
+      </p>
+    </div>
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {
+        hotlines.map(hotline => (
+          <Card hoverable className="h-full">
+            <CardContent>
+              <div class="flex flex-col items-center justify-center text-center">
+                <div class="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-red-50 text-red-600" aria-hidden="true">
+                  {hotline.icon ? (
+                    <ContentIcon name={hotline.icon} className="h-6 w-6" />
+                  ) : (
+                    <span class="text-lg font-bold">{hotline.name.charAt(0)}</span>
+                  )}
+                </div>
+                <h2 class="mb-2 text-lg font-medium text-gray-900">{hotline.name}</h2>
+                <a
+                  href={`tel:${hotline.number}`}
+                  aria-label={`Call ${hotline.name} at ${hotline.number}`}
+                  class="font-mono text-lg font-bold text-red-600 hover:text-red-700"
+                >
+                  {hotline.number}
+                </a>
+              </div>
+            </CardContent>
+          </Card>
+        ))
+      }
+    </div>
+  </main>
+</GovernmentLayout>

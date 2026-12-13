@@ -9,9 +9,8 @@ test('home page ships SEO meta in raw built HTML', async ({ request }) => {
   const html = await response.text();
 
   expect(html).toContain('<html lang="en"');
-  expect(html).toContain(
-    '<title>Municipality of Allen - Community Information Portal</title>'
-  );
+  // T6: the real home page sets its own title (as the old SPA did).
+  expect(html).toContain('<title>Home | Municipality of Allen</title>');
   expect(html).toContain('name="description"');
   expect(html).toContain('property="og:title"');
   expect(html).toContain('property="og:description"');
