@@ -1,0 +1,161 @@
+---
+import { ChevronDown, Phone } from 'lucide-react';
+import type { Category, Hotline } from '../lib/content';
+
+const { services, hotlines, labels } = Astro.props as {
+  services: Category[];
+  hotlines: Hotline[];
+  labels: Record<string, string>;
+};
+
+const govLinks = [
+  { label: 'Elected Officials', href: '/government/elected-officials' },
+  { label: 'Committees', href: '/government/elected-officials/committees' },
+  { label: 'Municipal Offices', href: '/government/municipal-offices' },
+  { label: 'Barangays', href: '/government/barangays' },
+  { label: 'Hotlines', href: '/government/hotlines' },
+];
+
+const navLink =
+  'inline-flex items-center gap-1 px-3 py-2 text-sm font-semibold text-gray-700 hover:text-primary-600';
+const menuPanel =
+  'absolute left-1/2 top-full z-50 mt-1 hidden w-64 -translate-x-1/2 rounded-xl border border-gray-200 bg-white p-2 shadow-lg group-open:block';
+const menuItem =
+  'block rounded-lg px-3 py-2 text-sm font-medium text-gray-700 hover:bg-primary-50 hover:text-primary-700';
+---
+
+<header class="sticky top-0 z-50 bg-white shadow-sm">
+  <div class="bg-red-600 text-white">
+    <div
+      class="mx-auto flex h-10 max-w-7xl items-center gap-2 overflow-x-auto px-4 text-xs"
+    >
+      <span class="inline-flex shrink-0 items-center gap-1 font-bold uppercase tracking-wider">
+        <Phone className="h-3.5 w-3.5" aria-hidden="true" />
+        Emergency hotlines
+      </span>
+      {
+        hotlines.slice(0, 5).map(hotline => (
+          <a
+            href={`tel:${hotline.number}`}
+            class="shrink-0 rounded px-2 py-1 font-medium hover:bg-white/10"
+          >
+            {hotline.name}: {hotline.number}
+          </a>
+        ))
+      }
+      <a
+        href="/government/hotlines"
+        class="ml-auto shrink-0 font-semibold underline decoration-white/60 hover:decoration-white"
+      >
+        All hotlines
+      </a>
+    </div>
+  </div>
+
+  <div class="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4">
+    <a href="/" aria-label="BetterAllen home" class="shrink-0 py-2">
+      <img
+        src="/betterallen_navbar.webp"
+        alt="BetterAllen"
+        class="h-10 w-auto"
+      />
+    </a>
+
+    <nav class="hidden items-center lg:flex" aria-label="Main navigation">
+      <a href="/" class={navLink}>{labels.home ?? 'Home'}</a>
+
+      <details class="group relative">
+        <summary class={`${navLink} cursor-pointer list-none [&::-webkit-details-marker]:hidden`}>
+          {labels.services ?? 'Services'}
+          <ChevronDown className="h-4 w-4" aria-hidden="true" />
+        </summary>
+        <div class={menuPanel}>
+          <a href="/services" class={menuItem}>All Services</a>
+          {
+            services.map(category => (
+              <a href={`/services/${category.slug}`} class={menuItem}>
+                {category.name}
+              </a>
+            ))
+          }
+        </div>
+      </details>
+
+      <details class="group relative">
+        <summary class={`${navLink} cursor-pointer list-none [&::-webkit-details-marker]:hidden`}>
+          {labels.government ?? 'Government'}
+          <ChevronDown className="h-4 w-4" aria-hidden="true" />
+        </summary>
+        <div class={menuPanel}>
+          {
+            govLinks.map(link => (
+              <a href={link.href} class={menuItem}>{link.label}</a>
+            ))
+          }
+        </div>
+      </details>
+
+      <a href="/tourism" class={navLink}>{labels.tourism ?? 'Tourism'}</a>
+
+      <details class="group relative">
+        <summary class={`${navLink} cursor-pointer list-none [&::-webkit-details-marker]:hidden`}>
+          {labels.about ?? 'About'}
+          <ChevronDown className="h-4 w-4" aria-hidden="true" />
+        </summary>
+        <div class={menuPanel}>
+          <a href="/about/allen" class={menuItem}>Allen</a>
+          <a href="/about/bettergov" class={menuItem}>BetterGov</a>
+        </div>
+      </details>
+
+      <a href="/contact" class={navLink}>{labels.contact ?? 'Contact'}</a>
+      <a
+        href="https://transparency.betterallen.org"
+        class={navLink}
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        {labels.transparency ?? 'Transparency'}
+      </a>
+    </nav>
+
+    <details class="group relative lg:hidden">
+      <summary
+        class="cursor-pointer list-none rounded-lg border border-gray-200 px-3 py-2 text-sm font-semibold text-gray-700 [&::-webkit-details-marker]:hidden"
+        aria-label="Menu"
+      >
+        Menu
+      </summary>
+      <div
+        class="absolute right-0 top-full z-50 mt-2 max-h-[70vh] w-72 overflow-y-auto rounded-xl border border-gray-200 bg-white p-2 shadow-lg"
+      >
+        <a href="/" class={menuItem}>Home</a>
+        <a href="/services" class={menuItem}>All Services</a>
+        {
+          services.map(category => (
+            <a href={`/services/${category.slug}`} class={menuItem}>
+              {category.name}
+            </a>
+          ))
+        }
+        <a href="/tourism" class={menuItem}>Tourism</a>
+        {
+          govLinks.map(link => (
+            <a href={link.href} class={menuItem}>{link.label}</a>
+          ))
+        }
+        <a href="/about/allen" class={menuItem}>About Allen</a>
+        <a href="/about/bettergov" class={menuItem}>About BetterGov</a>
+        <a href="/contact" class={menuItem}>Contact</a>
+        <a
+          href="https://transparency.betterallen.org"
+          class={menuItem}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Transparency
+        </a>
+      </div>
+    </details>
+  </div>
+</header>

@@ -7,6 +7,10 @@ import { fileURLToPath } from 'node:url';
 export default defineConfig({
   site: 'https://betterallen.org',
   output: 'static',
+  redirects: {
+    '/government': '/government/elected-officials',
+    '/about': '/about/allen',
+  },
   integrations: [react(), sitemap()],
   i18n: {
     defaultLocale: 'en',

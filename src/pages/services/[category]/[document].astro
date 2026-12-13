@@ -1,0 +1,56 @@
+---
+import { Card, CardContent, CardHeader } from '@bettergov/kapwa/card';
+import type { GetStaticPaths } from 'astro';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../../components/Breadcrumbs.astro';
+import { getContent, markdownContentFor } from '../../../lib/content-data';
+import { serviceCategory } from '../../../lib/routes';
+
+export const getStaticPaths = (async () => {
+  const content = await getContent();
+  return content.serviceDocuments
+    .filter(doc => doc.section === 'services')
+    .map(doc => ({
+      params: { category: doc.categorySlug, document: doc.slug },
+      props: { doc },
+    }));
+}) satisfies GetStaticPaths;
+
+const { doc } = Astro.props;
+const content = await getContent();
+const category = serviceCategory(content, doc.categorySlug);
+const Content = markdownContentFor(doc.file);
+---
+
+<BaseLayout
+  title={doc.title}
+  description={doc.description}
+  keywords={`${doc.slug}, government services, public services, local government`}
+>
+  <main class="bg-white py-12">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6">
+      <Breadcrumbs
+        items={[
+          { label: 'Home', href: '/' },
+          { label: 'Services', href: '/services' },
+          {
+            label: category?.name ?? doc.categorySlug,
+            href: `/services/${doc.categorySlug}`,
+          },
+          { label: doc.title },
+        ]}
+        className="mb-8"
+      />
+      <Card className="markdown-content mb-8">
+        <CardHeader>
+          <CardContent>
+            <p class="text-gray-600">{doc.description}</p>
+          </CardContent>
+          <div class="prose max-w-none px-6 pb-6">
+            {Content ? <Content /> : <p>{doc.title}</p>}
+          </div>
+        </CardHeader>
+      </Card>
+    </div>
+  </main>
+</BaseLayout>
