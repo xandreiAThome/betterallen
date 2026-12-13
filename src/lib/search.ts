@@ -16,14 +16,17 @@ export interface SearchEntry {
   typeLabel: string;
 }
 
-export function buildSearchIndex(content: DiscoveredContent): SearchEntry[] {
+export function buildSearchIndex(
+  content: DiscoveredContent,
+  hrefFor: (path: string) => string = path => path
+): SearchEntry[] {
   const entries: SearchEntry[] = [];
 
   for (const category of content.categories) {
     if (category.section !== 'services') continue;
     entries.push({
       title: category.name,
-      href: `/services/${category.slug}`,
+      href: hrefFor(`/services/${category.slug}`),
       description: category.description,
       typeLabel: 'Service',
     });
@@ -33,7 +36,7 @@ export function buildSearchIndex(content: DiscoveredContent): SearchEntry[] {
     if (doc.section !== 'services') continue;
     entries.push({
       title: doc.title,
-      href: serviceDocumentUrl(doc.categorySlug, doc.slug),
+      href: hrefFor(serviceDocumentUrl(doc.categorySlug, doc.slug)),
       description: doc.description,
       typeLabel: 'Service',
     });

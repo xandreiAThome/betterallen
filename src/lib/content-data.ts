@@ -9,8 +9,8 @@
  *   globs so Astro's own pipeline renders Markdown and optimizes
  *   images (`astro:assets` / `<Image>`), with no `public/images`
  *   string paths.
- * - About-page YAML and the English UI dictionary are read from
- *   their existing files here (single source of truth, no copies);
+ * - About-page YAML is read from its existing files here; UI
+ *   dictionaries come from `src/lib/i18n.ts` (T7, #33);
  *   validating the About YAML is out of T6 scope — the content
  *   layer schemas cover categories/documents/places/listings.
  */
@@ -19,6 +19,12 @@ import { join } from 'node:path';
 import yaml from 'js-yaml';
 import type { ImageMetadata, MDXContent } from 'astro';
 import { discoverContent, type DiscoveredContent } from './content';
+import {
+  getDictionary,
+  normalizeLocale,
+  type Locale,
+  type LocaleDictionary,
+} from './i18n';
 
 const contentRoot = join(process.cwd(), 'content');
 
@@ -154,34 +160,16 @@ export function getAboutBetterGov(): Promise<AboutBetterGovData> {
   return aboutBetterGov;
 }
 
-export interface UiStrings {
-  site_name: string;
-  hero: {
-    title: string;
-    subtitle: string;
-    browse_services: string;
-    contact_us: string;
-    popular_services: string;
-    search_service: string;
-    search_placeholder: string;
-    no_results: string;
-  };
-  governmentActivity: { title: string; description: string };
-  footer: { copyright: string };
-  navbar: Record<string, string>;
+export type UiStrings = LocaleDictionary;
+
+/**
+ * UI dictionary for `locale` (T7, #33), from the build-time modules
+ * in `src/lib/i18n.ts`. Unknown locales fall back to English;
+ * callers pass `Astro.currentLocale` so `/fil/…` pages get Filipino
+ * chrome while content stays English.
+ */
+export async function getUiStrings(locale?: string | null): Promise<UiStrings> {
+  return getDictionary(normalizeLocale(locale ?? undefined));
 }
 
-let ui: Promise<UiStrings> | undefined;
-
-export function getUiStrings(): Promise<UiStrings> {
-  ui ??= loadYamlFile<UiStrings>('public/locales/en/common.json').catch(
-    async () => {
-      const raw = await readFile(
-        join(process.cwd(), 'public/locales/en/common.json'),
-        'utf8'
-      );
-      return JSON.parse(raw) as UiStrings;
-    }
-  );
-  return ui;
-}
+export type { Locale };

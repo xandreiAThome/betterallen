@@ -1,5 +1,8 @@
 ---
 import { ChevronRight, Home } from 'lucide-react';
+import { localePath } from '../lib/i18n';
+
+const locale = Astro.currentLocale;
 
 interface Crumb {
   label: string;
@@ -26,7 +29,7 @@ const { items = [], className = '' } = Astro.props as {
         )}
         {item.href ? (
           <a
-            href={item.href}
+            href={item.href.startsWith('/') ? localePath(locale, item.href) : item.href}
             class="transition-colors duration-200 hover:text-primary-600"
           >
             {item.label}

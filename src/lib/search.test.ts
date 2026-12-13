@@ -55,6 +55,13 @@ describe('buildSearchIndex (T8 search Island data)', () => {
     // Tourism categories are not service search results.
     expect(index.map(e => e.href)).not.toContain('/tourism/beaches-resorts');
   });
+
+  it('localizes hrefs when given a locale prefixer (T7 /fil/ twins)', () => {
+    const index = buildSearchIndex(content, path => `/fil${path}`);
+    expect(index.map(e => e.href)).toContain(
+      '/fil/services/business/secure-a-business-permit'
+    );
+  });
 });
 
 describe('searchEntries', () => {

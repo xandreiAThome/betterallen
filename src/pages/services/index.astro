@@ -5,11 +5,13 @@ import PageBanner from '../../components/PageBanner.astro';
 import ContentIcon from '../../components/ContentIcon';
 import SearchBar from '../../components/SearchBar';
 import { getContent, getUiStrings } from '../../lib/content-data';
+import { localePath } from '../../lib/i18n';
 import { categoriesForSection } from '../../lib/routes';
 import { buildSearchIndex } from '../../lib/search';
 
 const content = await getContent();
-const ui = await getUiStrings();
+const ui = await getUiStrings(Astro.currentLocale);
+const lp = (path: string) => localePath(Astro.currentLocale, path);
 const categories = categoriesForSection(content, 'services');
 const description =
   'All services provided by the LGU of Allen. Find what you need for citizenship, business, education, and more.';
@@ -31,7 +33,7 @@ const description =
     <div class="mx-auto mt-6 max-w-xl">
       <SearchBar
         client:visible
-        index={buildSearchIndex(content)}
+        index={buildSearchIndex(content, lp)}
         placeholder={ui.hero.search_placeholder}
         noResultsLabel={ui.hero.no_results}
         label={ui.hero.search_service}
@@ -48,7 +50,7 @@ const description =
               className="h-full cursor-pointer border border-gray-200 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-xl"
             >
               <a
-                href={`/services/${category.slug}`}
+                href={lp(`/services/${category.slug}`)}
                 aria-label={`View ${category.name}`}
                 class="inline-flex items-center font-medium text-primary-600 hover:text-primary-700"
               >

@@ -23,12 +23,15 @@ const {
   chrome?: boolean;
 };
 const lang = Astro.currentLocale ?? 'en';
+const locale = lang;
 // Canonical URLs have no trailing slash (except home), matching the
 // pre-Astro SEO builder; Astro's pathname includes one for folders.
-const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+const barePath = Astro.url.pathname.replace(/\/$/, '') || '/';
+// The Filipino home keeps its trailing slash (`/fil/`), like `/`.
+const path = barePath === '/fil' ? '/fil/' : barePath;
 
 const content = chrome ? await getContent() : null;
-const ui = chrome ? await getUiStrings() : null;
+const ui = chrome ? await getUiStrings(locale) : null;
 const hotlines = content
   ? ((governmentListing(content, 'hotline', 'hotlines')?.entries ??
       []) as Hotline[])
@@ -57,6 +60,8 @@ const hotlines = content
           government={categoriesForSection(content, 'government')}
           hotlines={hotlines}
           labels={ui.navbar}
+          locale={locale}
+          currentPath={Astro.url.pathname}
         />
       )
     }
@@ -68,6 +73,7 @@ const hotlines = content
         <SiteFooter
           services={categoriesForSection(content, 'services')}
           copyright={ui.footer.copyright}
+          locale={locale}
         />
       )
     }
