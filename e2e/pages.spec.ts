@@ -347,7 +347,11 @@ test('tourism index and category list places; place detail renders fully', async
   await expect(
     page.getByRole('heading', { name: 'Tourism' }).first()
   ).toBeVisible();
-  await expect(page.getByText('Beaches and Resorts').first()).toBeVisible();
+  // Scoped to <main>: the header's Tourism dropdown carries the
+  // same category names (hidden until hovered/opened).
+  await expect(
+    page.locator('main').getByText('Beaches and Resorts').first()
+  ).toBeVisible();
   await expect(page.getByText('Activities and Recreation')).toHaveCount(0);
 
   await page.goto('/tourism/beaches-resorts');

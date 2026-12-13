@@ -101,6 +101,7 @@
     "services": "Services",
     "servicesAll": "All Services",
     "tourism": "Tourism",
+    "tourismAll": "All Tourism",
     "hotlines": "Hotlines",
     "emergencyHotlines": "Emergency hotlines",
     "allHotlines": "All hotlines",
@@ -111,6 +112,7 @@
     "contact": "Contact",
     "transparency": "Transparency",
     "menu": "Menu",
+    "closeMenu": "Close menu",
     "language": "Language",
     "homeLabel": "BetterAllen home"
   },

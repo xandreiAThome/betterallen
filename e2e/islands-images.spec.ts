@@ -3,14 +3,20 @@ import { expect, test, type Page } from '@playwright/test';
 /**
  * T8 (#34) acceptance against the built site: Islands ship JS only
  * where interactivity is real (search on home/services, design-system
- * demos), static pages ship none, and colocated images are responsive
+ * demos), content pages ship only the tiny vanilla header script
+ * (live clock/weather/forex + mobile dialog + hover dropdowns —
+ * ~5.4 KiB, zero React runtime), and colocated images are responsive
  * with explicit dimensions (no layout shift).
  */
 
-async function trackJsBytes(page: Page): Promise<() => Promise<number>> {
+async function trackJsBytes(
+  page: Page
+): Promise<{ bytes: () => Promise<number>; urls: string[] }> {
   const bodies: Promise<number>[] = [];
+  const urls: string[] = [];
   page.on('response', response => {
     if (!response.url().endsWith('.js')) return;
+    urls.push(new URL(response.url()).pathname);
     // The preview server sends no content-length, so measure bodies.
     bodies.push(
       response
@@ -19,7 +25,10 @@ async function trackJsBytes(page: Page): Promise<() => Promise<number>> {
         .catch(() => 0)
     );
   });
-  return async () => (await Promise.all(bodies)).reduce((a, b) => a + b, 0);
+  return {
+    urls,
+    bytes: async () => (await Promise.all(bodies)).reduce((a, b) => a + b, 0),
+  };
 }
 
 async function typeUntilVisible(
@@ -47,30 +56,38 @@ async function typeUntilVisible(
     .toBe(true);
 }
 
-test('static Place and Contact pages ship zero JavaScript', async ({
+test('content pages ship only the tiny vanilla header script (no React)', async ({
   page,
 }) => {
-  const jsBytes = await trackJsBytes(page);
+  const tracked = await trackJsBytes(page);
 
   await page.goto('/tourism/beaches-resorts/caba-beach');
   await page.waitForLoadState('networkidle');
-  expect(await jsBytes()).toBe(0);
+  // Exactly one small shared chunk: the vanilla SiteHeader script.
+  // No Astro client runtime, no React, no Island chunks.
+  expect(tracked.urls).toHaveLength(1);
+  expect(tracked.urls[0]).toContain('SiteHeader');
+  expect(await tracked.bytes()).toBeGreaterThan(0);
+  expect(await tracked.bytes()).toBeLessThan(16 * 1024);
 
   await page.goto('/contact');
   await page.waitForLoadState('networkidle');
-  expect(await jsBytes()).toBe(0);
+  expect(await tracked.bytes()).toBeLessThan(16 * 1024);
+  expect(tracked.urls.some(url => url.includes('react'))).toBe(false);
+  expect(tracked.urls.some(url => url.includes('SearchBar'))).toBe(false);
 });
 
 test('home ships only the search Island JS within budget', async ({ page }) => {
-  const jsBytes = await trackJsBytes(page);
+  const tracked = await trackJsBytes(page);
 
   await page.goto('/');
   await page.waitForLoadState('networkidle');
 
-  // Search Island = Astro client runtime + SearchBar chunk (~191 KiB
-  // raw in the budget report); far below the 350 KiB per-page cap.
-  expect(await jsBytes()).toBeGreaterThan(0);
-  expect(await jsBytes()).toBeLessThan(350 * 1024);
+  // Header script (~5 KiB) + search Island (Astro client runtime +
+  // SearchBar chunk, ~191 KiB raw in the budget report); still far
+  // below the 350 KiB per-page cap.
+  expect(await tracked.bytes()).toBeGreaterThan(0);
+  expect(await tracked.bytes()).toBeLessThan(350 * 1024);
 });
 
 test('search Island on home finds a Service Document', async ({ page }) => {

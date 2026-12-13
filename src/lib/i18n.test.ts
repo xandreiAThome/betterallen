@@ -19,7 +19,7 @@ describe('locale dictionaries (T7, #33)', () => {
     const enKeys = flattenKeys(getDictionary('en'));
     const filKeys = flattenKeys(getDictionary('fil'));
 
-    expect(enKeys).toHaveLength(80);
+    expect(enKeys).toHaveLength(82);
     expect([...filKeys].sort()).toEqual([...enKeys].sort());
   });
 
