@@ -18,7 +18,16 @@
  * Output: docs/url-parity-report.md (attach to the cutover PR).
  */
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdtempSync, mkdirSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import {
+  existsSync,
+  mkdtempSync,
+  mkdirSync,
+  readFileSync,
+  readdirSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -74,7 +83,9 @@ function generateOldUrls() {
 function readNewUrls() {
   const dist = join(repoRoot, 'dist');
   if (!existsSync(join(dist, 'sitemap-index.xml'))) {
-    console.error('dist/sitemap-index.xml not found — run `npm run build` first.');
+    console.error(
+      'dist/sitemap-index.xml not found — run `npm run build` first.'
+    );
     process.exit(1);
   }
   const urls = [];
@@ -156,7 +167,9 @@ lines.push('');
 lines.push('## Redirects (preserved targets)');
 lines.push('');
 for (const [from, to] of REDIRECTS) {
-  lines.push(`- \`${from}\` → \`${to}\` (200 page; \`${from}\` is a meta-refresh redirect)`);
+  lines.push(
+    `- \`${from}\` → \`${to}\` (200 page; \`${from}\` is a meta-refresh redirect)`
+  );
 }
 lines.push(`- \`/fil/government\` → \`/fil/government/elected-officials\``);
 lines.push(`- \`/fil/about\` → \`/fil/about/allen\``);
