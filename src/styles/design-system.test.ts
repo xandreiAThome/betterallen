@@ -84,9 +84,15 @@ describe('kapwa-first consolidation (ADR-0003: no component in both)', () => {
     }
   });
 
-  it('retains shadcn components with no kapwa equivalent', () => {
+  it('retains the shadcn carousel, which has no kapwa equivalent', () => {
     expect(existsSync(join(root, 'src/components/ui/carousel.tsx'))).toBe(true);
-    expect(existsSync(join(root, 'src/components/ui/sonner.tsx'))).toBe(true);
+  });
+
+  it('deletes the unmounted sonner copy (T9 cutover)', () => {
+    // The toaster's only trigger was copy-hotline in the old SPA
+    // Navbar; the static header replaced it with tel: links and
+    // nothing mounts a Toaster (docs/islands-audit.md).
+    expect(existsSync(join(root, 'src/components/ui/sonner.tsx'))).toBe(false);
   });
 
   it('carousel uses the kapwa Button, not a local shadcn button', () => {

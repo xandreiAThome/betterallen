@@ -1,5 +1,11 @@
 ---
-import { ExternalLink, Facebook, Instagram, Twitter, Youtube } from 'lucide-react';
+import { ExternalLink } from 'lucide-react';
+import {
+  FacebookIcon,
+  InstagramIcon,
+  TwitterIcon,
+  YoutubeIcon,
+} from './BrandIcons';
 import type { Category } from '../lib/content';
 import { localePath, normalizeLocale } from '../lib/i18n';
 
@@ -12,10 +18,10 @@ const lp = (path: string) =>
   localePath(normalizeLocale(localeProp ?? Astro.currentLocale), path);
 
 const social = [
-  { label: 'Facebook', href: 'https://facebook.com/govph', Icon: Facebook },
-  { label: 'Twitter', href: 'https://twitter.com/govph', Icon: Twitter },
-  { label: 'Instagram', href: 'https://instagram.com/govph', Icon: Instagram },
-  { label: 'YouTube', href: 'https://youtube.com/govph', Icon: Youtube },
+  { label: 'Facebook', href: 'https://facebook.com/govph', Icon: FacebookIcon },
+  { label: 'Twitter', href: 'https://twitter.com/govph', Icon: TwitterIcon },
+  { label: 'Instagram', href: 'https://instagram.com/govph', Icon: InstagramIcon },
+  { label: 'YouTube', href: 'https://youtube.com/govph', Icon: YoutubeIcon },
 ];
 
 const linkClass = 'text-sm text-gray-400 transition-colors hover:text-white';

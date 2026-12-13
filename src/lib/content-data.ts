@@ -9,9 +9,9 @@
  *   globs so Astro's own pipeline renders Markdown and optimizes
  *   images (`astro:assets` / `<Image>`), with no `public/images`
  *   string paths.
- * - About-page YAML is read from its existing files here; UI
- *   dictionaries come from `src/lib/i18n.ts` (T7, #33);
- *   validating the About YAML is out of T6 scope — the content
+ * - About-page YAML lives in `content/about/` and is read here;
+ *   UI dictionaries come from `src/lib/i18n.ts` (T7, #33);
+ *   validating the About YAML is out of scope — the content
  *   layer schemas cover categories/documents/places/listings.
  */
 import { readFile } from 'node:fs/promises';
@@ -149,13 +149,13 @@ let aboutAllen: Promise<AboutAllenData> | undefined;
 let aboutBetterGov: Promise<AboutBetterGovData> | undefined;
 
 export function getAboutAllen(): Promise<AboutAllenData> {
-  aboutAllen ??= loadYamlFile<AboutAllenData>('src/data/about_allen.yaml');
+  aboutAllen ??= loadYamlFile<AboutAllenData>('content/about/allen.yaml');
   return aboutAllen;
 }
 
 export function getAboutBetterGov(): Promise<AboutBetterGovData> {
   aboutBetterGov ??= loadYamlFile<AboutBetterGovData>(
-    'src/data/about_bettergov.yaml'
+    'content/about/bettergov.yaml'
   );
   return aboutBetterGov;
 }

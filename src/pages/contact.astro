@@ -1,6 +1,7 @@
 ---
 import { Card, CardContent } from '@bettergov/kapwa/card';
-import { Calendar, Clock, Coffee, Github } from 'lucide-react';
+import { Calendar, Clock, Coffee } from 'lucide-react';
+import { GithubIcon } from '../components/BrandIcons';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PageBanner from '../components/PageBanner.astro';
 import ContentIcon from '../components/ContentIcon';
@@ -116,7 +117,7 @@ const officeHours = [
                 class="flex h-full items-start gap-4 rounded-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
               >
                 <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gray-100 text-gray-800" aria-hidden="true">
-                  <Github className="h-6 w-6" aria-hidden="true" />
+                  <GithubIcon className="h-6 w-6" aria-hidden="true" />
                 </div>
                 <div>
                   <h3 class="mb-2 text-lg font-semibold text-gray-900">
