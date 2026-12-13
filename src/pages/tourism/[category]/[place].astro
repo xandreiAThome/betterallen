@@ -55,13 +55,22 @@ const ogImage = image ? image.src : place.image;
           <Image
             src={image}
             alt={`${place.name} in ${place.barangay}, Allen`}
+            widths={[640, 960, 1280]}
+            sizes="(max-width: 896px) 100vw, 896px"
+            loading="eager"
+            fetchpriority="high"
             class="mb-6 w-full rounded-xl object-cover"
           />
         ) : (
           <img
             src={place.image}
             alt={`${place.name} in ${place.barangay}, Allen`}
+            width="800"
+            height="450"
             class="mb-6 w-full rounded-xl object-cover"
+            loading="eager"
+            fetchpriority="high"
+            decoding="async"
           />
         )
       }

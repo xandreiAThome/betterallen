@@ -3,10 +3,13 @@ import { Card, CardContent } from '@bettergov/kapwa/card';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PageBanner from '../../components/PageBanner.astro';
 import ContentIcon from '../../components/ContentIcon';
-import { getContent } from '../../lib/content-data';
+import SearchBar from '../../components/SearchBar';
+import { getContent, getUiStrings } from '../../lib/content-data';
 import { categoriesForSection } from '../../lib/routes';
+import { buildSearchIndex } from '../../lib/search';
 
 const content = await getContent();
+const ui = await getUiStrings();
 const categories = categoriesForSection(content, 'services');
 const description =
   'All services provided by the LGU of Allen. Find what you need for citizenship, business, education, and more.';
@@ -24,7 +27,17 @@ const description =
       { label: 'Home', href: '/' },
       { label: 'Services' },
     ]}
-  />
+  >
+    <div class="mx-auto mt-6 max-w-xl">
+      <SearchBar
+        client:visible
+        index={buildSearchIndex(content)}
+        placeholder={ui.hero.search_placeholder}
+        noResultsLabel={ui.hero.no_results}
+        label={ui.hero.search_service}
+      />
+    </div>
+  </PageBanner>
   <main class="bg-white py-12">
     <div class="mx-auto max-w-7xl px-4 sm:px-6">
       <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">

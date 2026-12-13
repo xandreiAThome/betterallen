@@ -10,7 +10,8 @@ import CarouselDemo from '../components/design-system/CarouselDemo';
 // primitives (Card, Banner, Button) and retained shadcn copied-source
 // components (carousel, sonner tokens via --primary), in both themes.
 // Card/Button/static Banner are server-rendered; only the dismissible
-// Banner and the carousel below are Islands.
+// Banner (client:idle) and the carousel (client:visible — Embla needs
+// the viewport) below are Islands. See docs/islands-audit.md (#34).
 const themes = ['light', 'dark'] as const;
 ---
 
@@ -71,11 +72,11 @@ const themes = ['light', 'dark'] as const;
             icon
           />
           <DismissibleBannerDemo
-            client:load
+            client:idle
             testId={`dismissible-banner-${theme}`}
           />
 
-          <CarouselDemo client:load testId={`carousel-${theme}`} />
+          <CarouselDemo client:visible testId={`carousel-${theme}`} />
         </section>
       ))
     }

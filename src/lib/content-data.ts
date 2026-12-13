@@ -163,6 +163,8 @@ export interface UiStrings {
     contact_us: string;
     popular_services: string;
     search_service: string;
+    search_placeholder: string;
+    no_results: string;
   };
   governmentActivity: { title: string; description: string };
   footer: { copyright: string };

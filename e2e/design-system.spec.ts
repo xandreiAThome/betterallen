@@ -70,11 +70,26 @@ test('carousel island moves to the next slide', async ({ page }) => {
   // Slide two starts outside (to the right of) the carousel viewport.
   expect(before!.x).toBeGreaterThanOrEqual(carouselBox!.x + carouselBox!.width);
 
-  await nextButton.click();
-  await page.waitForTimeout(600);
+  await carousel.scrollIntoViewIfNeeded();
 
-  const after = await secondSlide.boundingBox();
-  expect(after).not.toBeNull();
-  expect(after!.x).toBeLessThan(carouselBox!.x + carouselBox!.width);
-  expect(after!.x).toBeGreaterThanOrEqual(carouselBox!.x);
+  // T8: the carousel hydrates with client:visible and its Next button
+  // is disabled until Embla initializes, so scroll it into view first
+  // (a click alone never scrolls here). Then re-click until the move
+  // is observed; each iteration measures after its click, so it
+  // cannot overshoot.
+  await expect
+    .poll(
+      async () => {
+        await nextButton.click({ timeout: 5_000 }).catch(() => {});
+        await page.waitForTimeout(600);
+        const after = await secondSlide.boundingBox();
+        return (
+          after !== null &&
+          after.x < carouselBox!.x + carouselBox!.width &&
+          after.x >= carouselBox!.x
+        );
+      },
+      { timeout: 20_000 }
+    )
+    .toBe(true);
 });
