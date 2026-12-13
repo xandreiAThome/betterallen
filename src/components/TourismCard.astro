@@ -4,6 +4,9 @@ import { Card, CardContent } from '@bettergov/kapwa/card';
 import { MapPin } from 'lucide-react';
 import { resolveContentImage } from '../lib/content-data';
 import { placeUrl } from '../lib/routes';
+import { localePath } from '../lib/i18n';
+
+const locale = Astro.currentLocale;
 import type { Category, DiscoveredPlace } from '../lib/content';
 
 const { place, category } = Astro.props as {
@@ -22,7 +25,7 @@ const colorClass = category?.color
 >
   <CardContent className="p-0!">
     <a
-      href={placeUrl(place.categorySlug, place.slug)}
+      href={localePath(locale, placeUrl(place.categorySlug, place.slug))}
       aria-label={`${place.name} - Tourist attraction in ${place.barangay}, Allen`}
       class="block"
     >

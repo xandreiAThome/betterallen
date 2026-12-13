@@ -5,9 +5,11 @@ import { Facebook, MapPin } from 'lucide-react';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ContentIcon from '../../components/ContentIcon';
 import { getContent, resolveContentImage } from '../../lib/content-data';
+import { localePath } from '../../lib/i18n';
 import { categoriesForSection } from '../../lib/routes';
 
 const content = await getContent();
+const lp = (path: string) => localePath(Astro.currentLocale, path);
 const categories = categoriesForSection(content, 'tourism');
 const featured = content.places.filter(p => p.featured);
 const heroImage = featured[0]
@@ -85,7 +87,7 @@ const description =
         {
           categories.map(category => (
             <a
-              href={`/tourism/${category.slug}`}
+              href={lp(`/tourism/${category.slug}`)}
               aria-label={`Browse ${category.name} tourism places`}
               class="block"
             >

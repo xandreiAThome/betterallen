@@ -4,9 +4,11 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import PageBanner from '../../components/PageBanner.astro';
 import ContentIcon from '../../components/ContentIcon';
 import { getContent } from '../../lib/content-data';
+import { localePath } from '../../lib/i18n';
 import { categoriesForSection } from '../../lib/routes';
 
 const content = await getContent();
+const lp = (path: string) => localePath(Astro.currentLocale, path);
 const categories = categoriesForSection(content, 'services');
 const description =
   'All services provided by the LGU of Allen. Find what you need for citizenship, business, education, and more.';
@@ -35,7 +37,7 @@ const description =
               className="h-full cursor-pointer border border-gray-200 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-xl"
             >
               <a
-                href={`/services/${category.slug}`}
+                href={lp(`/services/${category.slug}`)}
                 aria-label={`View ${category.name}`}
                 class="inline-flex items-center font-medium text-primary-600 hover:text-primary-700"
               >
