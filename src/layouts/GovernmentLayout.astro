@@ -1,6 +1,7 @@
 ---
 import BaseLayout from './BaseLayout.astro';
 import PageBanner from '../components/PageBanner.astro';
+import { localePath, stripLocalePrefix } from '../lib/i18n';
 
 const { title, description, keywords, bannerTitle, bannerDescription } =
   Astro.props as {
@@ -11,7 +12,10 @@ const { title, description, keywords, bannerTitle, bannerDescription } =
     bannerDescription: string;
   };
 
-const path = Astro.url.pathname;
+const locale = Astro.currentLocale;
+const lp = (href: string) => localePath(locale, href);
+// Locale-free path for active-state comparisons on /fil/… twins.
+const path = stripLocalePrefix(Astro.url.pathname);
 const branches = [
   {
     title: 'Elected Officials',
@@ -58,7 +62,7 @@ const branchClass = (href: string) =>
         {
           branches.map(branch => (
             <a
-              href={branch.href}
+              href={lp(branch.href)}
               aria-label={`View ${branch.title}`}
               aria-current={
                 path === branch.href || path.startsWith(`${branch.href}/`)
@@ -97,7 +101,7 @@ const branchClass = (href: string) =>
           </p>
           <div class="flex gap-2">
             <a
-              href="/government/elected-officials"
+              href={lp('/government/elected-officials')}
               aria-current={path === '/government/elected-officials' ? 'page' : undefined}
               class:list={[
                 'rounded-xl border px-3 py-2 text-xs font-bold uppercase tracking-widest transition-all',
@@ -109,7 +113,7 @@ const branchClass = (href: string) =>
               Elected Officials
             </a>
             <a
-              href="/government/elected-officials/committees"
+              href={lp('/government/elected-officials/committees')}
               aria-current={path === '/government/elected-officials/committees' ? 'page' : undefined}
               class:list={[
                 'rounded-xl border px-3 py-2 text-xs font-bold uppercase tracking-widest transition-all',

@@ -10,6 +10,9 @@ export default defineConfig({
   redirects: {
     '/government': '/government/elected-officials',
     '/about': '/about/allen',
+    // T7 (#33): Filipino twins of the layout redirects above.
+    '/fil/government': '/fil/government/elected-officials',
+    '/fil/about': '/fil/about/allen',
   },
   integrations: [react(), sitemap()],
   i18n: {

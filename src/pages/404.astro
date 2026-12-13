@@ -1,5 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { localePath } from '../lib/i18n';
+const lp = (path: string) => localePath(Astro.currentLocale, path);
 ---
 
 <BaseLayout title="Page not found">
@@ -10,7 +12,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       the category may be an unpublished draft.
     </p>
     <p class="mt-6">
-      <a href="/" class="font-medium text-primary-600 hover:text-primary-700">
+      <a href={lp('/')} class="font-medium text-primary-600 hover:text-primary-700">
         ← Back to the home page
       </a>
     </p>

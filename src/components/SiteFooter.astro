@@ -1,11 +1,15 @@
 ---
 import { ExternalLink, Facebook, Instagram, Twitter, Youtube } from 'lucide-react';
 import type { Category } from '../lib/content';
+import { localePath, normalizeLocale } from '../lib/i18n';
 
-const { services, copyright } = Astro.props as {
+const { services, copyright, locale: localeProp } = Astro.props as {
   services: Category[];
   copyright: string;
+  locale?: string;
 };
+const lp = (path: string) =>
+  localePath(normalizeLocale(localeProp ?? Astro.currentLocale), path);
 
 const social = [
   { label: 'Facebook', href: 'https://facebook.com/govph', Icon: Facebook },
@@ -48,9 +52,9 @@ const linkClass = 'text-sm text-gray-400 transition-colors hover:text-white';
       <nav aria-label="About">
         <h3 class="mb-4 text-lg font-semibold">About</h3>
         <ul class="space-y-2">
-          <li><a href="/about/allen" class={linkClass}>About Allen</a></li>
-          <li><a href="/about/bettergov" class={linkClass}>About BetterGov</a></li>
-          <li><a href="/contact" class={linkClass}>Contact Us</a></li>
+          <li><a href={lp('/about/allen')} class={linkClass}>About Allen</a></li>
+          <li><a href={lp('/about/bettergov')} class={linkClass}>About BetterGov</a></li>
+          <li><a href={lp('/contact')} class={linkClass}>Contact Us</a></li>
           <li>
             <a href="https://discord.gg/mHtThpN8bT" class={linkClass} target="_blank" rel="noopener noreferrer">
               Community Discord
@@ -62,26 +66,26 @@ const linkClass = 'text-sm text-gray-400 transition-colors hover:text-white';
       <nav aria-label="Services">
         <h3 class="mb-4 text-lg font-semibold">Services</h3>
         <ul class="space-y-2">
-          <li><a href="/services" class={linkClass}>All Services</a></li>
+          <li><a href={lp('/services')} class={linkClass}>All Services</a></li>
           {
             services.slice(0, 6).map(category => (
               <li>
-                <a href={`/services/${category.slug}`} class={linkClass}>
+                <a href={lp(`/services/${category.slug}`)} class={linkClass}>
                   {category.name}
                 </a>
               </li>
             ))
           }
-          <li><a href="/government/hotlines" class={linkClass}>Hotlines</a></li>
+          <li><a href={lp('/government/hotlines')} class={linkClass}>Hotlines</a></li>
         </ul>
       </nav>
 
       <nav aria-label="Government">
         <h3 class="mb-4 text-lg font-semibold">Government</h3>
         <ul class="space-y-2">
-          <li><a href="/government/elected-officials" class={linkClass}>Elected Officials</a></li>
-          <li><a href="/government/municipal-offices" class={linkClass}>Municipal Offices</a></li>
-          <li><a href="/government/barangays" class={linkClass}>Barangays</a></li>
+          <li><a href={lp('/government/elected-officials')} class={linkClass}>Elected Officials</a></li>
+          <li><a href={lp('/government/municipal-offices')} class={linkClass}>Municipal Offices</a></li>
+          <li><a href={lp('/government/barangays')} class={linkClass}>Barangays</a></li>
           <li>
             <a href="https://transparency.betterallen.org" class={linkClass} target="_blank" rel="noopener noreferrer">
               Transparency

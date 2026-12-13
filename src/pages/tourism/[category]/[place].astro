@@ -5,6 +5,7 @@ import type { GetStaticPaths } from 'astro';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import Breadcrumbs from '../../../components/Breadcrumbs.astro';
 import { getContent, markdownContentFor, resolveContentImage } from '../../../lib/content-data';
+import { localePath } from '../../../lib/i18n';
 import { tourismCategory } from '../../../lib/routes';
 
 export const getStaticPaths = (async () => {
@@ -16,6 +17,7 @@ export const getStaticPaths = (async () => {
 }) satisfies GetStaticPaths;
 
 const { place } = Astro.props;
+const lp = (path: string) => localePath(Astro.currentLocale, path);
 const content = await getContent();
 const category = tourismCategory(content, place.categorySlug);
 const image = resolveContentImage(`tourism/${place.categorySlug}`, place.image);
@@ -80,7 +82,7 @@ const ogImage = image ? image.src : place.image;
               <dt class="font-semibold">Category</dt>
               <dd>
                 <a
-                  href={`/tourism/${category.slug}`}
+                  href={lp(`/tourism/${category.slug}`)}
                   class={`rounded-sm px-2 py-1 text-xs font-medium ${category.color?.bg ?? 'bg-primary-100'} ${category.color?.text ?? 'text-primary-700'}`}
                 >
                   {category.name}
@@ -144,7 +146,7 @@ const ogImage = image ? image.src : place.image;
 
       <p class="mt-8">
         <a
-          href={`/tourism/${place.categorySlug}`}
+          href={lp(`/tourism/${place.categorySlug}`)}
           class="font-medium text-primary-600 hover:text-primary-700"
         >
           ← Back to {category?.name ?? place.categorySlug}
