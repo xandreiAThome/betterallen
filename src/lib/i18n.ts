@@ -68,6 +68,7 @@ export interface LocaleDictionary {
     services: string;
     servicesAll: string;
     tourism: string;
+    tourismAll: string;
     hotlines: string;
     emergencyHotlines: string;
     allHotlines: string;
@@ -78,6 +79,7 @@ export interface LocaleDictionary {
     contact: string;
     transparency: string;
     menu: string;
+    closeMenu: string;
     language: string;
     homeLabel: string;
   };

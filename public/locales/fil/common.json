@@ -101,6 +101,7 @@
     "services": "Mga Serbisyo",
     "servicesAll": "Lahat ng Mga Serbisyo",
     "tourism": "Turismo",
+    "tourismAll": "Lahat ng Turismo",
     "hotlines": "Mga Hotline",
     "emergencyHotlines": "Mga Emergency Hotline",
     "allHotlines": "Lahat ng Hotline",
@@ -111,6 +112,7 @@
     "contact": "Makipag-ugnayan",
     "transparency": "Transparency",
     "menu": "Menu",
+    "closeMenu": "Isara ang menu",
     "language": "Wika",
     "homeLabel": "Home ng BetterAllen"
   },
