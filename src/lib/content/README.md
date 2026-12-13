@@ -1,9 +1,9 @@
 # Content layer (T3, #29)
 
-Colocated, single-source content per ADR-0005. This layer is a library
-only for now — T4 migrates the real `content/` tree onto it and wires
-discovery into the build. Existing `content/` and `src/data/` are
-untouched.
+Colocated, single-source content per ADR-0005. T4 (#30) migrated the
+real `content/` tree onto this layer (see
+`docs/content-migration-parity.md` and `migrated-content.test.ts`);
+wiring discovery into page rendering is T6's job.
 
 ## File layout (zero registration points)
 
