@@ -23,7 +23,7 @@ npm run format       # Prettier --write
 npm run format:check # Prettier --check
 ```
 
-Node `>=22.23.4` (see `engines`). Verification before pushing:
+Node `>=26.0.0` (26 LTS, see `.nvmrc` / `engines`). Verification before pushing:
 `npm run lint && npm run typecheck && npm test && npm run build &&
 npm run budget:js && npm run test:e2e`. Pre-commit: husky →
 lint-staged. CI (`.github/workflows/ci.yml`) runs the same gates on

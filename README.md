@@ -13,7 +13,7 @@ and no runtime configuration.
 
 ## Quick start
 
-Prerequisites: Node.js `>=22.23.4` and npm.
+Prerequisites: Node.js 26 LTS (`>=26.0.0`; see `.nvmrc`) and npm.
 
 ```bash
 git clone https://github.com/xandreiAThome/betterallen.git
