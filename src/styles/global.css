@@ -328,12 +328,39 @@
   }
 }
 
-/* Home page elements that wait below the viewport for their first
- * view. Only src/lib/reveals.ts sets this attribute, so a page
- * without JavaScript hides nothing. */
+/* The page behind an open modal dialog. */
+dialog::backdrop {
+  background: rgba(2, 37, 64, 0.5);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+/* Home page reveals (markup and script: src/lib/reveals.ts). Only the
+ * script sets `data-reveal-pending`, on elements below the viewport,
+ * so a page without JavaScript hides nothing. */
 @media screen and (prefers-reduced-motion: no-preference) {
+  [data-reveal-distance] {
+    animation: reveal var(--reveal-duration) ease-out backwards;
+    animation-delay: calc(
+      var(--reveal-delay, 0ms) + var(--reveal-position, 0) *
+        var(--reveal-stagger, 0ms)
+    );
+  }
+  [data-reveal-group] > :nth-child(2) {
+    --reveal-position: 1;
+  }
+  [data-reveal-group] > :nth-child(3) {
+    --reveal-position: 2;
+  }
   [data-reveal-pending] {
+    animation: none;
     opacity: 0;
+  }
+  @keyframes reveal {
+    from {
+      opacity: 0;
+      transform: translateY(var(--reveal-distance));
+    }
   }
 }
 

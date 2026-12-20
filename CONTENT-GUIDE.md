@@ -119,7 +119,7 @@ places:
     mapsUrl: https://maps.app.goo.gl/... # optional — "View on Maps" button
     contact: 0966 185 3693 # optional — shown only when present
     socialUrl: https://www.facebook.com/... # optional — social button
-    featured: true # optional — first featured Place is the /tourism hero image
+    featured: true # optional — adds its photo to the rotating /tourism hero (first one shows first)
     preview: true # optional — eligible for home page tiles (first 3 shown)
 ```
 

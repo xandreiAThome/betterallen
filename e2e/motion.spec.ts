@@ -49,7 +49,7 @@ async function recordClipboard(page: Page): Promise<() => Promise<unknown>> {
 }
 
 test.describe('header collapse', () => {
-  test('the bars scroll away, the phone button stays, and the bars return at the top', async ({
+  test('the bars collapse, the phone button stays, and the bars return at the top', async ({
     page,
   }) => {
     await open(page, '/');
@@ -74,17 +74,80 @@ test.describe('header collapse', () => {
     await expect(forex).toBeInViewport();
   });
 
-  test('keyboard focus in a hidden bar brings the bars back', async ({
+  /** The header's top edge in each frame after a jump to `y`. */
+  const slideTo = (page: Page, y: number) =>
+    page.evaluate(async top => {
+      const header = document.querySelector('header')!;
+      const main = document.querySelector('main')!;
+      const place = () => main.getBoundingClientRect().top + window.scrollY;
+      const before = place();
+      const frames: number[] = [];
+      window.scrollTo(0, top);
+      const start = performance.now();
+      let settled = 0;
+      while (performance.now() - start < 1_000) {
+        await new Promise(requestAnimationFrame);
+        const edge = header.getBoundingClientRect().top;
+        if (edge !== frames.at(-1)) settled = performance.now() - start;
+        frames.push(edge);
+      }
+      return { frames, settled, shift: place() - before };
+    }, y);
+  const between = (frames: number[]) =>
+    frames.filter(edge => edge < -1 && edge > -75);
+
+  test('the bars slide shut and open over time, without a layout shift', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    for (const [y, end] of [
+      [900, -76],
+      [0, 0],
+    ]) {
+      const { frames, settled, shift } = await slideTo(page, y);
+      expect(between(frames).length).toBeGreaterThan(2);
+      expect(frames.at(-1)).toBe(end);
+      expect(settled).toBeGreaterThan(200);
+      expect(settled).toBeLessThan(700);
+      expect(shift).toBe(0);
+    }
+  });
+
+  test('the bars collapse after the panel was opened from the bar', async ({
     page,
   }) => {
     await open(page, '/');
-    await page.evaluate(() => window.scrollTo(0, 900));
+    const all = bar(page).getByRole('link', { name: 'All hotlines' });
+    await all.click();
+    await page.keyboard.press('Escape');
+    await expect(all).toBeFocused();
+
+    await page.mouse.wheel(0, 900);
     await expect(bar(page)).not.toBeInViewport();
+    await expect(all).not.toBeFocused();
+
+    // Focus cannot go into the collapsed bars.
     await page.getByRole('link', { name: 'BetterAllen home' }).focus();
     await page.keyboard.press('Shift+Tab');
-    const all = bar(page).getByRole('link', { name: 'All hotlines' });
+    await expect(bar(page).locator(':focus')).toHaveCount(0);
+    await expect(bar(page)).not.toBeInViewport();
+
+    // At the top, it can.
+    await page.mouse.wheel(0, -900);
+    await expect(bar(page)).toBeInViewport({ ratio: 1 });
+    await all.focus();
     await expect(all).toBeFocused();
-    await expect(all).toBeInViewport({ ratio: 1 });
+  });
+
+  test.describe('with reduced motion', () => {
+    test.use({ contextOptions: { reducedMotion: 'reduce' } });
+
+    test('the bars switch instantly', async ({ page }) => {
+      await page.goto('/');
+      const { frames } = await slideTo(page, 900);
+      expect(between(frames)).toEqual([]);
+      expect(frames.at(-1)).toBe(-76);
+    });
   });
 });
 
@@ -133,8 +196,11 @@ for (const width of [320, 375, 768, 1024, 1280]) {
 test.describe('Hotline bar rotation', () => {
   const expectHeld = async (page: Page) => {
     const before = await shownHotlines(page);
-    await page.clock.runFor(16_000);
-    expect(await shownHotlines(page)).toEqual(before);
+    // Check after each delay: a few steps can come back to the start.
+    for (let step = 0; step < 4; step += 1) {
+      await page.clock.runFor(5_100);
+      expect(await shownHotlines(page)).toEqual(before);
+    }
   };
   const expectRotates = async (page: Page) => {
     const before = await shownHotlines(page);
@@ -179,6 +245,32 @@ test.describe('Hotline bar rotation', () => {
     await item().focus();
     await expectHeld(page);
     await item().blur();
+    await expectRotates(page);
+  });
+
+  test('"All hotlines" holds it; the pause button does not', async ({
+    page,
+  }) => {
+    await open(page, '/contact');
+    await ready(page);
+    const all = bar(page).getByRole('link', { name: 'All hotlines' });
+    const button = bar(page).locator('[data-rotation-button]');
+
+    await all.hover();
+    await expectHeld(page);
+    await button.hover();
+    await expectRotates(page);
+    await page.mouse.move(400, 500);
+
+    await page.keyboard.press('Tab');
+    await all.focus();
+    await expectHeld(page);
+    await button.focus();
+    await expectRotates(page);
+
+    await all.dispatchEvent('pointerenter', { pointerType: 'touch' });
+    await expectHeld(page);
+    await all.dispatchEvent('pointerleave', { pointerType: 'touch' });
     await expectRotates(page);
   });
 
@@ -227,7 +319,11 @@ test.describe('copy and call', () => {
     await expect(toast(page)).toContainText('Fire Station number copied');
     expect(await copied()).toBe('09154781077');
 
-    await bar(page).getByRole('link', { name: 'All hotlines' }).click();
+    // The click scrolled the page, so the bars are collapsed.
+    await page
+      .getByRole('banner')
+      .getByRole('link', { name: 'Hotlines', exact: true })
+      .click();
     await copy(panel(page), 'Coast Guard');
     await expect(panel(page).getByRole('status')).toContainText(
       'Coast Guard number copied'
@@ -340,7 +436,7 @@ test.describe('home page reveals', () => {
   }) => {
     await open(page, '/');
     const heading = page
-      .locator('[data-reveal]')
+      .locator('[data-reveal-distance]')
       .filter({ hasText: 'Office Hours' });
     await expect(heading).toHaveCSS('opacity', '0');
     await heading.scrollIntoViewIfNeeded();
@@ -350,10 +446,64 @@ test.describe('home page reveals', () => {
     await expect(heading).toHaveCSS('opacity', '1');
   });
 
+  test.describe('in a tall first viewport', () => {
+    test.use({ viewport: { width: 1920, height: 1080 } });
+
+    for (const delay of [0, 800]) {
+      test(`elements animate on load without a flash (script delay ${delay} ms)`, async ({
+        page,
+      }) => {
+        await page.route(/SiteHeader.*\.js/, async route => {
+          await new Promise(resolve => setTimeout(resolve, delay));
+          await route.continue();
+        });
+        // Record the opacity in every frame from the first one.
+        await page.addInitScript(() => {
+          const seen: number[][] = [];
+          (window as unknown as { seen: number[][] }).seen = seen;
+          const sample = () => {
+            const section = document.querySelector(
+              '[aria-label="Tourism preview"]'
+            );
+            const shown = [
+              ...(section?.querySelectorAll('[data-reveal-distance]') ?? []),
+            ].slice(0, 5);
+            shown.forEach((el, index) => {
+              (seen[index] ??= []).push(Number(getComputedStyle(el).opacity));
+            });
+            requestAnimationFrame(sample);
+          };
+          requestAnimationFrame(sample);
+        });
+        await page.goto('/');
+        await page.waitForTimeout(1_500);
+        const seen = await page.evaluate(
+          () => (window as unknown as { seen: number[][] }).seen
+        );
+        expect(seen).toHaveLength(5);
+        for (const opacities of seen) {
+          expect(opacities[0]).toBeLessThan(0.5);
+          expect(opacities.at(-1)).toBe(1);
+          expect(opacities).toEqual(opacities.toSorted((a, b) => a - b));
+        }
+      });
+    }
+
+    test('a script that fails to load hides nothing', async ({ page }) => {
+      await page.route(/SiteHeader.*\.js/, route => route.abort());
+      await page.goto('/');
+      for (const element of await page
+        .locator('[data-reveal-distance]')
+        .all()) {
+        await expect(element).toHaveCSS('opacity', '1');
+      }
+    });
+  });
+
   test('no other page has them', async ({ page }) => {
     for (const path of ['/services', '/tourism', '/contact']) {
       await page.goto(path);
-      await expect(page.locator('[data-reveal]')).toHaveCount(0);
+      await expect(page.locator('[data-reveal-distance]')).toHaveCount(0);
     }
   });
 });
@@ -446,8 +596,10 @@ test.describe('with reduced motion', () => {
     });
     await expect(play).toBeVisible();
     const first = await shownHotlines(page);
-    await page.clock.runFor(16_000);
-    expect(await shownHotlines(page)).toEqual(first);
+    for (let step = 0; step < 4; step += 1) {
+      await page.clock.runFor(5_100);
+      expect(await shownHotlines(page)).toEqual(first);
+    }
     await expect(page.locator('[data-header-forex]')).toContainText('USD');
 
     // Play opts in, and the groups change without movement.
@@ -475,7 +627,7 @@ test.describe('without JavaScript', () => {
 
   test('content is visible, and Hotlines are links', async ({ page }) => {
     await page.goto('/');
-    for (const element of await page.locator('[data-reveal]').all()) {
+    for (const element of await page.locator('[data-reveal-distance]').all()) {
       await expect(element).toHaveCSS('opacity', '1');
     }
     await expect(
