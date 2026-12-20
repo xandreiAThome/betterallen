@@ -68,10 +68,10 @@ test('/fil/ home renders Filipino hero chrome over English content', async ({
   await page.goto('/fil/');
   await expect(page.locator('html')).toHaveAttribute('lang', 'fil');
   await expect(
-    page.getByRole('link', { name: 'Tuklasin ang Mga Serbisyo' })
+    page.getByRole('heading', { name: 'Maligayang pagdating' })
   ).toBeVisible();
   await expect(
-    page.getByRole('link', { name: 'Makipag-ugnayan sa Amin' })
+    page.getByRole('navigation', { name: 'Mga Sikat na Serbisyo' })
   ).toBeVisible();
   // Content is not translated.
   await expect(page.getByText('Caba Beach').first()).toBeVisible();

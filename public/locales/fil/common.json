@@ -2,7 +2,7 @@
   "site_name": "BetterAllen.org",
   "site_description": "Isang portal na pinapatakbo ng komunidad para sa Munisipalidat ng Allen",
   "hero": {
-    "title": "BetterAllen.org",
+    "title": "Maligayang pagdating sa BetterAllen.org",
     "subtitle": "Isang portal na pinapatakbo ng komunidad para sa Pamahalaan ng Munisipalidad ng Allen, Northern Samar",
     "nationalId": "Pambansang Pagkakakilanlan",
     "birthCertificate": "Sertipikong Tagapanganak",
@@ -10,9 +10,10 @@
     "popular_services": "Mga Sikat na Serbisyo",
     "search_service": "Maghanap ng Serbisyo",
     "search_placeholder": "Maghanap ng mga serbisyo...",
-    "browse_services": "Tuklasin ang Mga Serbisyo",
-    "contact_us": "Makipag-ugnayan sa Amin",
-    "no_results": "Walang nahanap na resulta"
+    "no_results": "Walang nahanap na resulta",
+    "strait": "Kipot ng San Bernardino",
+    "map_credit": "Datos ng mapa mula sa",
+    "map_alt": "Mapa ng Kipot ng San Bernardino, kasama ang ruta ng ferry mula Matnog papuntang Allen"
   },
   "services": {
     "title": "Mga Serbisyo & Impormasyon",

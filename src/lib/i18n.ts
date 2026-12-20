@@ -30,9 +30,10 @@ export interface LocaleDictionary {
     popular_services: string;
     search_service: string;
     search_placeholder: string;
-    browse_services: string;
-    contact_us: string;
     no_results: string;
+    map_alt: string;
+    strait: string;
+    map_credit: string;
   };
   services: {
     title: string;

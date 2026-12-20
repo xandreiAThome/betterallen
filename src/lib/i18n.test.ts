@@ -19,7 +19,7 @@ describe('locale dictionaries (T7, #33)', () => {
     const enKeys = flattenKeys(getDictionary('en'));
     const filKeys = flattenKeys(getDictionary('fil'));
 
-    expect(enKeys).toHaveLength(94);
+    expect(enKeys).toHaveLength(95);
     expect([...filKeys].sort()).toEqual([...enKeys].sort());
   });
 
@@ -37,8 +37,8 @@ describe('locale dictionaries (T7, #33)', () => {
     expect(getDictionary('en').navbar.home).toBe('Home');
     expect(getDictionary('fil').navbar.home).toBe('Tahanan');
     expect(getDictionary('fil').navbar.services).toBe('Mga Serbisyo');
-    expect(getDictionary('fil').hero.browse_services).toBe(
-      'Tuklasin ang Mga Serbisyo'
+    expect(getDictionary('fil').hero.popular_services).toBe(
+      'Mga Sikat na Serbisyo'
     );
     expect(getDictionary('fil').footer.copyright).toContain(
       'pampublikong domain'

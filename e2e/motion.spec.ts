@@ -406,15 +406,122 @@ test.describe('Hotline panel', () => {
   });
 });
 
-test.describe('home page reveals', () => {
-  test('the hero search card drops in', async ({ page }) => {
+test.describe('home hero crossing', () => {
+  const ferryAt = (page: Page) =>
+    page
+      .locator('[data-crossing] .ferry')
+      .evaluate(el => parseFloat(getComputedStyle(el).offsetDistance));
+
+  test('the ferry sails to Allen in under five seconds and stays', async ({
+    page,
+  }) => {
     await page.goto('/');
-    await expect(page.getByTestId('hero-search-card')).toHaveCSS(
-      'animation-name',
-      'dropIn'
-    );
+    const map = page.getByRole('img', { name: /Matnog to Allen/ });
+    await expect(map).toBeVisible();
+    const longest = await page
+      .locator('[data-crossing]')
+      .evaluate(el =>
+        Math.max(
+          ...el
+            .getAnimations({ subtree: true })
+            .map(a => Number(a.effect!.getComputedTiming().endTime))
+        )
+      );
+    expect(longest).toBeLessThan(5_000);
+    const town = page.locator('[data-crossing] .lit');
+    await expect(town).toHaveCSS('opacity', '0');
+    expect(await ferryAt(page)).toBeLessThan(100);
+    await expect.poll(() => ferryAt(page), { timeout: 7_000 }).toBe(100);
+    await expect(town).toHaveCSS('opacity', '1');
+    await expect(map).toBeVisible();
   });
 
+  for (const [width, height] of [
+    [320, 568],
+    [360, 640],
+    [390, 664],
+    [390, 844],
+    [844, 390],
+    [820, 1180],
+    [1024, 768],
+    [1280, 720],
+    [1366, 650],
+    [1440, 900],
+    [1920, 1080],
+  ]) {
+    test(`the whole hero fits the first screen (${width}x${height})`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height });
+      for (const path of ['/', '/fil/']) {
+        await page.goto(path);
+        const hero = page.getByRole('region', { name: 'Welcome' });
+        const { top, bottom } = await hero.evaluate(el =>
+          el.getBoundingClientRect().toJSON()
+        );
+        expect(Math.abs(bottom - height), path).toBeLessThanOrEqual(1);
+        // Nothing is under the header or cut off at the bottom.
+        const title = (await hero.getByRole('heading').first().boundingBox())!;
+        expect(title.y, path).toBeGreaterThan(top);
+        const credit = hero.getByRole('link', { name: 'OpenStreetMap' });
+        await expect(credit).toBeInViewport({ ratio: 1 });
+        expect(await noOverflow(page), path).toBe(true);
+      }
+    });
+  }
+
+  for (const [width, height] of [
+    [375, 667],
+    [390, 844],
+    [820, 1180],
+    [1366, 650],
+    [1440, 900],
+  ]) {
+    test(`the name Allen is inside its outline from the start (${width}x${height})`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height });
+      for (const path of ['/', '/fil/']) {
+        await page.goto(path);
+        const inside = await page.locator('[data-crossing]').evaluate(el => {
+          const town = el.querySelector<SVGPathElement>('.boundary')!;
+          const name = el.querySelector('.allen')!.getBoundingClientRect();
+          const toMap = town.getScreenCTM()!.inverse();
+          return [name.left, name.right].flatMap(x =>
+            [name.top, name.bottom].map(y =>
+              town.isPointInFill(new DOMPoint(x, y).matrixTransform(toMap))
+            )
+          );
+        });
+        expect(inside, path).toEqual([true, true, true, true]);
+        await expect(page.locator('[data-crossing] .allen')).toHaveCSS(
+          'opacity',
+          '1'
+        );
+      }
+    });
+  }
+
+  for (const path of ['/', '/fil/']) {
+    for (const width of [1024, 1366, 1920]) {
+      test(`the services card is on the right, below Allen (${path}, ${width} px)`, async ({
+        page,
+      }) => {
+        await page.setViewportSize({ width, height: 768 });
+        await page.goto(path);
+        const box = async (selector: string) =>
+          (await page.locator(selector).boundingBox())!;
+        const card = await box('nav[aria-labelledby="popular-services"]');
+        const search = await box('[data-testid="hero-search"]');
+        const allen = await box('[data-crossing] .town');
+        expect(card.x).toBeGreaterThan(search.x + search.width);
+        expect(card.y).toBeGreaterThan(allen.y + allen.height);
+      });
+    }
+  }
+});
+
+test.describe('home page reveals', () => {
   test('elements below the viewport fade in once, on first view', async ({
     page,
   }) => {
@@ -430,58 +537,12 @@ test.describe('home page reveals', () => {
     await expect(heading).toHaveCSS('opacity', '1');
   });
 
-  test.describe('in a tall first viewport', () => {
-    test.use({ viewport: { width: 1920, height: 1080 } });
-
-    for (const delay of [0, 800]) {
-      test(`elements animate on load without a flash (script delay ${delay} ms)`, async ({
-        page,
-      }) => {
-        await page.route(/SiteHeader.*\.js/, async route => {
-          await new Promise(resolve => setTimeout(resolve, delay));
-          await route.continue();
-        });
-        // Record the opacity in every frame from the first one.
-        await page.addInitScript(() => {
-          const seen: number[][] = [];
-          (window as unknown as { seen: number[][] }).seen = seen;
-          const sample = () => {
-            const section = document.querySelector(
-              '[aria-label="Tourism preview"]'
-            );
-            const shown = [
-              ...(section?.querySelectorAll('[data-reveal-distance]') ?? []),
-            ].slice(0, 5);
-            shown.forEach((el, index) => {
-              (seen[index] ??= []).push(Number(getComputedStyle(el).opacity));
-            });
-            requestAnimationFrame(sample);
-          };
-          requestAnimationFrame(sample);
-        });
-        await page.goto('/');
-        await page.waitForTimeout(1_500);
-        const seen = await page.evaluate(
-          () => (window as unknown as { seen: number[][] }).seen
-        );
-        expect(seen).toHaveLength(5);
-        for (const opacities of seen) {
-          expect(opacities[0]).toBeLessThan(0.5);
-          expect(opacities.at(-1)).toBe(1);
-          expect(opacities).toEqual(opacities.toSorted((a, b) => a - b));
-        }
-      });
+  test('a script that fails to load hides nothing', async ({ page }) => {
+    await page.route(/SiteHeader.*\.js/, route => route.abort());
+    await page.goto('/');
+    for (const element of await page.locator('[data-reveal-distance]').all()) {
+      await expect(element).toHaveCSS('opacity', '1');
     }
-
-    test('a script that fails to load hides nothing', async ({ page }) => {
-      await page.route(/SiteHeader.*\.js/, route => route.abort());
-      await page.goto('/');
-      for (const element of await page
-        .locator('[data-reveal-distance]')
-        .all()) {
-        await expect(element).toHaveCSS('opacity', '1');
-      }
-    });
   });
 
   test('no other page has them', async ({ page }) => {
@@ -573,6 +634,10 @@ test.describe('with reduced motion', () => {
   test('nothing is hidden, moves, or rotates by itself', async ({ page }) => {
     await open(page, '/');
     await expect(page.locator('[data-reveal-pending]')).toHaveCount(0);
+    await expect(page.locator('[data-crossing] .ferry')).toHaveCSS(
+      'offset-distance',
+      '100%'
+    );
     expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
 
     const play = bar(page).getByRole('button', {
@@ -611,6 +676,7 @@ test.describe('without JavaScript', () => {
 
   test('content is visible, and Hotlines are links', async ({ page }) => {
     await page.goto('/');
+    await expect(page.locator('[data-crossing] svg')).toBeVisible();
     for (const element of await page.locator('[data-reveal-distance]').all()) {
       await expect(element).toHaveCSS('opacity', '1');
     }

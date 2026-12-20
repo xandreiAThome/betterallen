@@ -13,11 +13,13 @@ export default function SearchBar({
   placeholder = 'Search services...',
   noResultsLabel = 'No results found',
   label = 'Search services',
+  size = 'md',
 }: {
   index: SearchEntry[];
   placeholder?: string;
   noResultsLabel?: string;
   label?: string;
+  size?: 'md' | 'lg';
 }) {
   const inputId = useId();
   const [query, setQuery] = useState('');
@@ -44,7 +46,7 @@ export default function SearchBar({
         placeholder={placeholder}
         aria-expanded={showResults}
         aria-controls={`${inputId}-results`}
-        className="h-11 w-full rounded-full border-0 bg-white py-3 pl-11 pr-5 text-sm text-gray-700 shadow-sm focus:outline-none focus:ring-2 focus:ring-primary-600"
+        className={`w-full rounded-full border-0 bg-white py-3 pl-11 pr-5 text-gray-700 shadow-sm focus:outline-none focus:ring-2 ${size === 'lg' ? 'h-14 text-base focus:ring-4 focus:ring-primary-300' : 'h-11 text-sm focus:ring-primary-600'}`}
       />
       {showResults && (
         <div

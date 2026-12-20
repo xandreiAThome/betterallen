@@ -134,6 +134,16 @@ default.
 CC0 1.0 Universal — see [LICENSE](LICENSE). All content is public
 domain unless otherwise specified.
 
+Two exceptions, both in the home page map:
+
+- The coastline in `src/assets/strait-map.svg` comes from
+  [OpenStreetMap](https://www.openstreetmap.org/copyright) data, licensed
+  under the ODbL.
+- The boundary of Allen in `src/components/StraitMap.astro` is simplified
+  from the [OCHA administrative boundaries](https://data.humdata.org/dataset/cod-ab-phl)
+  by NAMRIA and PSA, licensed under
+  [CC BY 3.0 IGO](https://creativecommons.org/licenses/by/3.0/igo/).
+
 ## Acknowledgements
 
 Built with [Astro](https://astro.new/),

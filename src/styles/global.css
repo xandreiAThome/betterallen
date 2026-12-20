@@ -121,29 +121,7 @@
   --color-cyan-teal: #56c3d2;
   --color-pure-white: #ffffff;
 
-  --animate-fade-in: fadeIn 0.5s ease-in-out;
   --animate-slide-in: slideIn 0.5s ease-out;
-  --animate-drop-in: dropIn 0.8s ease-out;
-
-  @keyframes fadeIn {
-    0% {
-      opacity: 0;
-    }
-    100% {
-      opacity: 1;
-    }
-  }
-
-  @keyframes dropIn {
-    0% {
-      transform: translateY(-50px);
-      opacity: 0;
-    }
-    100% {
-      transform: translateY(0);
-      opacity: 1;
-    }
-  }
 
   @keyframes slideIn {
     0% {
