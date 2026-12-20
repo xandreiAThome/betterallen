@@ -1,13 +1,16 @@
 ---
 import { Card, CardContent } from '@bettergov/kapwa/card';
 import ContentIcon from './ContentIcon';
+import HotlineActions from './HotlineActions.astro';
 import type { Hotline } from '../lib/content';
+import { getUiStrings } from '../lib/content-data';
 
 const { hotlines, headingLevel = 'h3' } = Astro.props as {
   hotlines: Hotline[];
   headingLevel?: 'h2' | 'h3';
 };
 const Heading = headingLevel;
+const ui = await getUiStrings(Astro.currentLocale);
 ---
 
 <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -26,13 +29,10 @@ const Heading = headingLevel;
             <Heading class="mb-2 text-lg font-medium text-gray-900">
               {hotline.name}
             </Heading>
-            <a
-              href={`tel:${hotline.number}`}
-              aria-label={`Call ${hotline.name} at ${hotline.number}`}
-              class="font-mono text-lg font-bold text-red-600 hover:text-red-700"
-            >
+            <p class="mb-4 font-mono text-lg font-bold text-red-600">
               {hotline.number}
-            </a>
+            </p>
+            <HotlineActions hotline={hotline} labels={ui.hotline} />
           </div>
         </CardContent>
       </Card>

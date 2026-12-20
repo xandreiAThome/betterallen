@@ -95,7 +95,9 @@ hotline`. Required identity fields per kind (e.g. official
   No client-side head management exists.
 - React is used only for Islands (`client:*`): the search box
   (`src/components/SearchBar.tsx`, home + services) and the
-  `/design-system` demo page. Everything else is static HTML.
+  `/design-system` demo page. Everything else is static HTML plus
+  one small vanilla script, loaded by `SiteHeader.astro` (header
+  widgets, Hotlines, home page reveals, tourism hero).
   Keep it that way: new interactivity must justify its JS in
   `npm run budget:js`.
 - Components: `@bettergov/kapwa` first, retained shadcn

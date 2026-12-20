@@ -1,7 +1,7 @@
 /**
  * Build-time UI locale dictionaries (T7, #33).
  *
- * The existing `public/locales/{en,fil}/common.json` files (80 leaf
+ * The existing `public/locales/{en,fil}/common.json` files (94 leaf
  * keys each, identical key sets) are imported here as build-time
  * modules — no runtime fetch, no i18next. Content (categories,
  * documents, places, listings) stays English-only; only chrome
@@ -83,6 +83,20 @@ export interface LocaleDictionary {
     language: string;
     homeLabel: string;
   };
+  /** `{name}` and `{number}` are filled in per Hotline. */
+  hotline: {
+    copy: string;
+    call: string;
+    copyLabel: string;
+    callLabel: string;
+    copyNumber: string;
+    copied: string;
+    copyFailed: string;
+    pause: string;
+    play: string;
+    closePanel: string;
+  };
+  tourismHero: { pausePhotos: string; playPhotos: string };
   joinUs: Record<string, string>;
 }
 

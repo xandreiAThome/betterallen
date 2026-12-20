@@ -12,14 +12,14 @@ import {
 } from './i18n';
 
 describe('locale dictionaries (T7, #33)', () => {
-  it('ships en and fil with identical 80 leaf keys', () => {
+  it('ships en and fil with identical 94 leaf keys', () => {
     expect(LOCALES).toEqual(['en', 'fil']);
     expect(DEFAULT_LOCALE).toBe('en');
 
     const enKeys = flattenKeys(getDictionary('en'));
     const filKeys = flattenKeys(getDictionary('fil'));
 
-    expect(enKeys).toHaveLength(82);
+    expect(enKeys).toHaveLength(94);
     expect([...filKeys].sort()).toEqual([...enKeys].sort());
   });
 
@@ -44,6 +44,17 @@ describe('locale dictionaries (T7, #33)', () => {
       'pampublikong domain'
     );
     expect(getDictionary('en').footer.copyright).toContain('public domain');
+  });
+
+  it('keeps the Hotline placeholders in every locale', () => {
+    for (const locale of LOCALES) {
+      const { hotline } = getDictionary(locale);
+      expect(hotline.copyLabel).toContain('{name}');
+      for (const key of ['callLabel', 'copied', 'copyFailed'] as const) {
+        expect(hotline[key]).toContain('{name}');
+        expect(hotline[key]).toContain('{number}');
+      }
+    }
   });
 
   it('falls back to the default locale for unknown input', () => {

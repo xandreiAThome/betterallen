@@ -1,21 +1,30 @@
 ---
-import { Image } from 'astro:assets';
 import { Card, CardContent } from '@bettergov/kapwa/card';
 import { MapPin } from 'lucide-react';
 import { FacebookIcon } from '../../components/BrandIcons';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ContentIcon from '../../components/ContentIcon';
-import { getContent, resolveContentImage } from '../../lib/content-data';
+import HeroPhoto from '../../components/HeroPhoto.astro';
+import RotationButton from '../../components/RotationButton.astro';
+import {
+  getContent,
+  getUiStrings,
+  resolveContentImage,
+} from '../../lib/content-data';
 import { localePath } from '../../lib/i18n';
 import { categoriesForSection } from '../../lib/routes';
 
 const content = await getContent();
 const lp = (path: string) => localePath(Astro.currentLocale, path);
 const categories = categoriesForSection(content, 'tourism');
-const featured = content.places.filter(p => p.featured);
-const heroImage = featured[0]
-  ? resolveContentImage(`tourism/${featured[0].categorySlug}`, featured[0].image)
-  : undefined;
+const ui = await getUiStrings(Astro.currentLocale);
+// The hero crossfades these photos (src/lib/hero-photos.ts).
+const [firstPhoto, ...otherPhotos] = content.places
+  .filter(p => p.featured)
+  .map(p => ({
+    image: resolveContentImage(`tourism/${p.categorySlug}`, p.image),
+    url: p.image,
+  }));
 const description =
   'Discover the best tourist spots, accommodations, and attractions in Allen. Beaches, resorts, cafes, hotels, and more.';
 ---
@@ -27,30 +36,21 @@ const description =
 >
   <section class="relative overflow-hidden py-16 text-white" aria-label="Tourism hero">
     {
-      heroImage ? (
-        <Image
-          src={heroImage}
-          alt=""
-          aria-hidden="true"
-          widths={[828, 1200, 1920]}
-          sizes="100vw"
-          loading="eager"
-          fetchpriority="high"
-          class="absolute inset-0 h-full w-full object-cover"
-        />
-      ) : featured[0] ? (
-        <img
-          src={featured[0].image}
-          alt=""
-          aria-hidden="true"
-          width="1920"
-          height="1080"
-          loading="eager"
-          fetchpriority="high"
-          decoding="async"
-          class="absolute inset-0 h-full w-full object-cover"
-        />
-      ) : null
+      firstPhoto && (
+        <div data-hero-photos>
+          <HeroPhoto {...firstPhoto} first />
+          <template>
+            {otherPhotos.map(photo => (
+              <HeroPhoto {...photo} />
+            ))}
+          </template>
+          <RotationButton
+            pauseLabel={ui.tourismHero.pausePhotos}
+            playLabel={ui.tourismHero.playPhotos}
+            class="absolute bottom-4 right-4 z-20 h-11 w-11 bg-black/50"
+          />
+        </div>
+      )
     }
     <div class="absolute inset-0 bg-primary-900/65" aria-hidden="true" />
     <div class="relative z-10 mx-auto max-w-6xl px-4 sm:px-6">
