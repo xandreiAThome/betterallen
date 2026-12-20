@@ -131,6 +131,26 @@ test('search Island shows the no-results label', async ({ page }) => {
   await typeUntilVisible(page, 'zzz-no-such-service', /No results found/);
 });
 
+test('search Island shows results for text typed before it loads', async ({
+  page,
+}) => {
+  let release = () => {};
+  const released = new Promise<void>(resolve => (release = resolve));
+  await page.route(/SearchBar.*\.js/, async route => {
+    await released;
+    await route.continue();
+  });
+  await page.goto('/services', { waitUntil: 'domcontentloaded' });
+  const input = page.getByPlaceholder('Search services...');
+  await input.fill('business permit');
+  release();
+
+  await expect(
+    page.getByRole('option', { name: /Secure a Business Permit/ }).first()
+  ).toBeVisible();
+  await expect(input).toHaveValue('business permit');
+});
+
 test('listing images are responsive with explicit dimensions', async ({
   request,
 }) => {

@@ -1,4 +1,4 @@
-import { useId, useMemo, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Search } from 'lucide-react';
 import { searchEntries, type SearchEntry } from '../lib/search';
 
@@ -22,9 +22,20 @@ export default function SearchBar({
   size?: 'md' | 'lg';
 }) {
   const inputId = useId();
+  const inputRef = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState('');
   const [focused, setFocused] = useState(false);
   const results = useMemo(() => searchEntries(index, query), [index, query]);
+
+  // The box can be in use before this Island loads, and React does not
+  // see those events. Pick up the focus and the text from the page.
+  useEffect(() => {
+    const input = inputRef.current;
+    if (!input) return;
+    if (input.value) setQuery(input.value);
+    if (document.activeElement === input) setFocused(true);
+  }, []);
+
   const showResults = focused && query.trim().length > 0;
 
   return (
@@ -37,6 +48,7 @@ export default function SearchBar({
         aria-hidden="true"
       />
       <input
+        ref={inputRef}
         id={inputId}
         type="search"
         value={query}
