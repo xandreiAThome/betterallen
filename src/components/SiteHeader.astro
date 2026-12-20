@@ -1,5 +1,5 @@
 ---
-import { ChevronDown, Clock, Menu, Phone, Thermometer, X } from 'lucide-react';
+import { ChevronDown, Clock, Menu, Thermometer, X } from 'lucide-react';
 import type { Category, Hotline } from '../lib/content';
 import type { LocaleDictionary } from '../lib/i18n';
 import HotlineBar from './HotlineBar.astro';
@@ -215,17 +215,6 @@ const sectionLink =
     </nav>
 
     <div class="flex shrink-0 items-center gap-2">
-      <!-- Stays visible after the bars collapse. -->
-      <a
-        href={lp('/government/hotlines')}
-        data-hotline-panel-open
-        aria-label={labels.hotlines}
-        title={labels.hotlines}
-        class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-red-600 text-white hover:bg-red-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600"
-      >
-        <Phone className="h-5 w-5" aria-hidden="true" />
-      </a>
-
       <!-- Language switcher (desktop): plain links, no JavaScript.
            On small screens it lives inside the mobile menu dialog. -->
       <nav

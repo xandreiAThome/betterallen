@@ -49,20 +49,16 @@ async function recordClipboard(page: Page): Promise<() => Promise<unknown>> {
 }
 
 test.describe('header collapse', () => {
-  test('the bars collapse, the phone button stays, and the bars return at the top', async ({
+  test('the bars collapse on scroll down and return at the top', async ({
     page,
   }) => {
     await open(page, '/');
-    const phone = page
-      .getByRole('banner')
-      .getByRole('link', { name: 'Hotlines', exact: true });
     const forex = page.locator('[data-header-forex]');
     await expect(bar(page)).toBeInViewport();
 
     await page.mouse.wheel(0, 900);
     await expect(bar(page)).not.toBeInViewport();
     await expect(forex).not.toBeInViewport();
-    await expect(phone).toBeInViewport();
 
     // Scrolling up in the middle of the page does not bring them back.
     await page.mouse.wheel(0, -300);
@@ -320,10 +316,8 @@ test.describe('copy and call', () => {
     expect(await copied()).toBe('09154781077');
 
     // The click scrolled the page, so the bars are collapsed.
-    await page
-      .getByRole('banner')
-      .getByRole('link', { name: 'Hotlines', exact: true })
-      .click();
+    await page.mouse.wheel(0, -5_000);
+    await bar(page).getByRole('link', { name: 'All hotlines' }).click();
     await copy(panel(page), 'Coast Guard');
     await expect(panel(page).getByRole('status')).toContainText(
       'Coast Guard number copied'
@@ -361,32 +355,25 @@ test.describe('copy and call', () => {
 });
 
 test.describe('Hotline panel', () => {
-  test('both buttons open it with every Hotline; Escape returns focus', async ({
+  test('"All hotlines" opens it with every Hotline; Escape returns focus', async ({
     page,
   }) => {
     await recordClipboard(page);
     await open(page, '/');
-    const openers = [
-      bar(page).getByRole('link', { name: 'All hotlines' }),
-      page
-        .getByRole('banner')
-        .getByRole('link', { name: 'Hotlines', exact: true }),
-    ];
-    for (const opener of openers) {
-      await opener.click();
-      await expect(panel(page)).toBeVisible();
-      await expect(opener).toHaveAttribute('aria-expanded', 'true');
-      await expect(panel(page).getByRole('listitem')).toHaveCount(HOTLINES);
-      await expect(
-        panel(page).getByRole('link', { name: /^Call/ })
-      ).toHaveCount(HOTLINES);
-      await page.keyboard.press('Escape');
-      await expect(panel(page)).toBeHidden();
-      await expect(opener).toBeFocused();
-    }
+    const opener = bar(page).getByRole('link', { name: 'All hotlines' });
+    await opener.click();
+    await expect(panel(page)).toBeVisible();
+    await expect(opener).toHaveAttribute('aria-expanded', 'true');
+    await expect(panel(page).getByRole('listitem')).toHaveCount(HOTLINES);
+    await expect(panel(page).getByRole('link', { name: /^Call/ })).toHaveCount(
+      HOTLINES
+    );
+    await page.keyboard.press('Escape');
+    await expect(panel(page)).toBeHidden();
+    await expect(opener).toBeFocused();
     await expect(page).toHaveURL(/\/$/);
 
-    await openers[1].click();
+    await opener.click();
     await panel(page)
       .getByRole('button', { name: 'Copy MDRRMO number' })
       .click();
@@ -398,7 +385,7 @@ test.describe('Hotline panel', () => {
     await expect(panel(page)).toBeHidden();
 
     // A click on the backdrop closes it too.
-    await openers[1].click();
+    await opener.click();
     await page.mouse.click(5, 400);
     await expect(panel(page)).toBeHidden();
   });
@@ -406,12 +393,9 @@ test.describe('Hotline panel', () => {
   test.describe('on a small phone', () => {
     test.use({ viewport: { width: 320, height: 568 } });
 
-    test('the phone button opens it without overflow', async ({ page }) => {
+    test('"All hotlines" opens it without overflow', async ({ page }) => {
       await open(page, '/');
-      await page
-        .getByRole('banner')
-        .getByRole('link', { name: 'Hotlines', exact: true })
-        .click();
+      await bar(page).getByRole('link', { name: 'All hotlines' }).click();
       await expect(panel(page)).toBeInViewport({ ratio: 1 });
       expect(
         await panel(page)
@@ -636,17 +620,10 @@ test.describe('without JavaScript', () => {
     await expect(
       bar(page).getByRole('button', { includeHidden: false })
     ).toHaveCount(0);
-    await page
-      .getByRole('banner')
-      .getByRole('link', { name: 'Hotlines', exact: true })
-      .click();
+    await bar(page).getByRole('link', { name: 'All hotlines' }).click();
     await expect(page).toHaveURL(/\/government\/hotlines/);
     await expect(
       page.getByRole('main').getByRole('button', { name: 'Copy' })
     ).toHaveCount(0);
-
-    await page.goto('/');
-    await bar(page).getByRole('link', { name: 'All hotlines' }).click();
-    await expect(page).toHaveURL(/\/government\/hotlines/);
   });
 });
