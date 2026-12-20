@@ -3,6 +3,7 @@ import { Card, CardContent } from '@bettergov/kapwa/card';
 import { MapPin } from 'lucide-react';
 import { FacebookIcon } from '../../components/BrandIcons';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import ContentIcon from '../../components/ContentIcon';
 import HeroPhoto from '../../components/HeroPhoto.astro';
 import RotationButton from '../../components/RotationButton.astro';
@@ -54,6 +55,7 @@ const description =
     }
     <div class="absolute inset-0 bg-primary-900/65" aria-hidden="true" />
     <div class="relative z-10 mx-auto max-w-6xl px-4 sm:px-6">
+      <Breadcrumbs onDark class="mb-6" />
       <p class="inline-flex items-center gap-2 font-medium uppercase tracking-wide text-primary-200">
         <MapPin aria-hidden="true" className="h-4 w-4" />
         Allen, Northern Samar

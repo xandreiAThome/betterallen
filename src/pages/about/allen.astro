@@ -16,11 +16,6 @@ const data = await getAboutAllen();
   <PageBanner
     title={`${data.name}, ${data.province}`}
     description={data.description}
-    breadcrumbs={[
-      { label: 'Home', href: '/' },
-      { label: 'About', href: '/about/allen' },
-      { label: data.name },
-    ]}
   />
   <main>
     <div class="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">

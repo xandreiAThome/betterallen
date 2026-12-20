@@ -4,15 +4,13 @@ import type { GetStaticPaths } from 'astro';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import Breadcrumbs from '../../../components/Breadcrumbs.astro';
 import { getContent, markdownContentFor } from '../../../lib/content-data';
-import { serviceCategory, serviceDocumentPaths } from '../../../lib/routes';
+import { serviceDocumentPaths } from '../../../lib/routes';
 
 export const getStaticPaths = (async () =>
   serviceDocumentPaths(await getContent())
 ) satisfies GetStaticPaths;
 
 const { doc } = Astro.props;
-const content = await getContent();
-const category = serviceCategory(content, doc.categorySlug);
 const Content = markdownContentFor(doc.file);
 ---
 
@@ -23,18 +21,7 @@ const Content = markdownContentFor(doc.file);
 >
   <main class="bg-white py-12">
     <div class="mx-auto max-w-7xl px-4 sm:px-6">
-      <Breadcrumbs
-        items={[
-          { label: 'Home', href: '/' },
-          { label: 'Services', href: '/services' },
-          {
-            label: category?.name ?? doc.categorySlug,
-            href: `/services/${doc.categorySlug}`,
-          },
-          { label: doc.title },
-        ]}
-        className="mb-8"
-      />
+      <Breadcrumbs class="mb-8" />
       <Card className="markdown-content mb-8">
         <CardHeader>
           <CardContent>

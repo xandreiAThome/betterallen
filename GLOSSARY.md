@@ -8,9 +8,13 @@ The public website of Allen — services, government, and tourism content publis
 The person who edits site content directly in the repository. Maintainers are the primary editors; routine edits require no application-code changes.
 _Avoid_: Admin, editor, staff user
 
+**Section**:
+One of the top-level areas of the site: Services, Government, Tourism, or About. A Section does not always have a page of its own.
+_Avoid_: Area, branch
+
 **Category**:
-A named grouping of related content within one section (Services, Government, or Tourism), identified by a slug unique across the site. Each **Category** owns its metadata and its content in one folder.
-_Avoid_: Section (section means Services/Government/Tourism), topic
+A named grouping of related content within one **Section** (Services, Government, or Tourism), identified by a slug unique across the site. Each **Category** owns its metadata and its content in one folder.
+_Avoid_: Section (a Section contains Categories), topic
 
 **Service Document**:
 A single service page written in Markdown, belonging to exactly one **Category**. Its title comes from its first heading and its description from its first paragraph.

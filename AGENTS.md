@@ -117,6 +117,9 @@ hotline`. Required identity fields per kind (e.g. official
   proves every sitemap URL renders 200 with canonical/OG/`lang`.
 - Routing data lives in `src/lib/routes.ts`
   (`buildRouteManifest` is the single definition of "published").
+- Breadcrumbs come from the page address (`src/lib/breadcrumbs.ts`);
+  pages only place `<Breadcrumbs />`. A new fixed page needs a label
+  there, or the build fails.
 - `/design-system` is an internal component check page, reachable
   but deliberately absent from the sitemap.
 

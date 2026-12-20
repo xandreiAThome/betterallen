@@ -20,11 +20,6 @@ const data = await getAboutBetterGov();
   <PageBanner
     title={data.name}
     description="Learn about the volunteer initiative making local government information accessible to every Filipino."
-    breadcrumbs={[
-      { label: 'Home', href: '/' },
-      { label: 'About', href: '/about/bettergov' },
-      { label: data.name },
-    ]}
   />
   <main>
     <div class="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">

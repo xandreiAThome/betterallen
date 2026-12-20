@@ -1,45 +1,61 @@
 ---
 import { ChevronRight, Home } from 'lucide-react';
-import { localePath } from '../lib/i18n';
+import { breadcrumbsFor } from '../lib/breadcrumbs';
+import { getContent } from '../lib/content-data';
+import { localePath, normalizeLocale } from '../lib/i18n';
 
-const locale = Astro.currentLocale;
-
-interface Crumb {
-  label: string;
-  href?: string;
-}
-
-const { items = [], className = '' } = Astro.props as {
-  items?: Crumb[];
-  className?: string;
+const { onDark = false, class: className } = Astro.props as {
+  /** For the blue banner and the tourism photo. */
+  onDark?: boolean;
+  class?: string;
 };
+
+const locale = normalizeLocale(Astro.currentLocale);
+const items = breadcrumbsFor(await getContent(), Astro.url.pathname, locale);
 ---
 
-<nav
-  class={`flex flex-wrap items-center gap-1 text-sm text-gray-600 ${className}`}
-  aria-label="Breadcrumb"
->
-  {
-    items.map((item, index) => (
-      <>
-        {index === 0 ? (
-          <Home className="h-4 w-4" aria-hidden="true" />
-        ) : (
-          <ChevronRight className="h-4 w-4 text-gray-400" aria-hidden="true" />
-        )}
-        {item.href ? (
-          <a
-            href={item.href.startsWith('/') ? localePath(locale, item.href) : item.href}
-            class="transition-colors duration-200 hover:text-primary-600"
-          >
-            {item.label}
-          </a>
-        ) : (
-          <span class="font-medium text-primary-700" aria-current="page">
-            {item.label}
-          </span>
-        )}
-      </>
-    ))
-  }
+<nav aria-label="Breadcrumb">
+  <ol
+    class:list={[
+      'flex flex-wrap gap-1 text-sm',
+      onDark ? 'text-white' : 'text-gray-700',
+      className,
+    ]}
+  >
+    {
+      items.map((item, index) => (
+        <li class="flex min-w-0 items-start gap-1">
+          {index === 0 ? (
+            <Home className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+          ) : (
+            <ChevronRight
+              className="mt-0.5 h-4 w-4 shrink-0 opacity-60"
+              aria-hidden="true"
+            />
+          )}
+          {item.href ? (
+            <a
+              href={localePath(locale, item.href)}
+              class:list={[
+                'hover:underline',
+                !onDark && 'hover:text-primary-600',
+              ]}
+            >
+              {item.label}
+            </a>
+          ) : (
+            <span
+              class:list={{
+                'font-semibold': index === items.length - 1,
+                'text-primary-700': index === items.length - 1 && !onDark,
+              }}
+              aria-current={index === items.length - 1 ? 'page' : undefined}
+            >
+              {item.label}
+            </span>
+          )}
+        </li>
+      ))
+    }
+  </ol>
 </nav>

@@ -104,5 +104,9 @@ test('every sitemap URL renders 200 with canonical, OG and lang', async ({
     // Absolute og:image — site default, or a Place's external image.
     expect(html, path).toMatch(/property="og:image" content="https:\/\/[^"]+"/);
     expect(html, path).toMatch(/property="og:locale"/);
+
+    // Every page except Home has breadcrumbs.
+    const isHome = path === '/' || path === '/fil/';
+    expect(html.includes('aria-label="Breadcrumb"'), path).toBe(!isHome);
   }
 });

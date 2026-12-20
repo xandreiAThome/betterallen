@@ -34,18 +34,7 @@ const ogImage = image ? image.src : place.image;
 >
   <main class="bg-white py-12">
     <div class="mx-auto max-w-4xl px-4 sm:px-6">
-      <Breadcrumbs
-        items={[
-          { label: 'Home', href: '/' },
-          { label: 'Tourism', href: '/tourism' },
-          {
-            label: category?.name ?? place.categorySlug,
-            href: `/tourism/${place.categorySlug}`,
-          },
-          { label: place.name },
-        ]}
-        className="mb-8"
-      />
+      <Breadcrumbs class="mb-8" />
 
       <h1 class="mb-4 text-3xl font-bold leading-relaxed md:text-4xl">{place.name}</h1>
 
