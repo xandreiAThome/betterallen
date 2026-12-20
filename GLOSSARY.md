@@ -24,6 +24,10 @@ _Avoid_: Tourism card, listing, spot
 Structured data presented as lists or cards — elected officials, municipal offices, barangays — rather than prose documents. A Government Listing's entries are data records, not **Service Documents**.
 _Avoid_: Government page, official document
 
+**Hotline**:
+A named public contact number that residents can call for urgent help or essential services. Hotlines are entries of a **Government Listing**.
+_Avoid_: Emergency contact, emergency number
+
 **Island**:
 A component of a page that requires interactivity in the browser. Everything that is not an Island is rendered to static HTML with no client-side JavaScript cost.
 _Avoid_: Widget, client component
