@@ -1,6 +1,17 @@
-import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import {
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import { Search } from 'lucide-react';
 import { searchEntries, type SearchEntry } from '../lib/search';
+
+/** The tallest the results can be, and their distance from the box. */
+const MAX_HEIGHT = 384;
+const GAP = 8;
 
 /**
  * Search Island (T8, #34): the one interactive piece restored from
@@ -38,6 +49,30 @@ export default function SearchBar({
 
   const showResults = focused && query.trim().length > 0;
 
+  // Open on the side with room, between the sticky header and the bottom
+  // of the screen (or the on-screen keyboard).
+  const [place, setPlace] = useState({ above: false, maxHeight: MAX_HEIGHT });
+  useLayoutEffect(() => {
+    const input = inputRef.current;
+    if (!showResults || !input) return;
+    const view = window.visualViewport;
+    const update = () => {
+      const box = input.getBoundingClientRect();
+      const header = document.querySelector('header')?.getBoundingClientRect();
+      const top = Math.max(view?.offsetTop ?? 0, header?.bottom ?? 0);
+      const bottom = view ? view.offsetTop + view.height : window.innerHeight;
+      const roomAbove = box.top - top - 2 * GAP;
+      const roomBelow = bottom - box.bottom - 2 * GAP;
+      const above = roomBelow < MAX_HEIGHT && roomAbove > roomBelow;
+      const room = above ? roomAbove : roomBelow;
+      setPlace({ above, maxHeight: Math.min(MAX_HEIGHT, room) });
+    };
+    update();
+    const target = view ?? window;
+    target.addEventListener('resize', update);
+    return () => target.removeEventListener('resize', update);
+  }, [showResults]);
+
   return (
     <div className="relative w-full text-left">
       <label htmlFor={inputId} className="sr-only">
@@ -65,7 +100,8 @@ export default function SearchBar({
           id={`${inputId}-results`}
           role="listbox"
           aria-label="Search results"
-          className="absolute left-0 right-0 top-full z-20 mt-2 max-h-96 overflow-y-auto rounded-lg border border-gray-300 bg-white text-left shadow-lg"
+          className={`absolute left-0 right-0 z-20 overflow-y-auto rounded-lg border border-gray-300 bg-white text-left shadow-lg ${place.above ? 'bottom-full mb-2' : 'top-full mt-2'}`}
+          style={{ maxHeight: place.maxHeight }}
           // Keep the input focused/blur state from hiding results
           // before a click navigates.
           onMouseDown={event => event.preventDefault()}

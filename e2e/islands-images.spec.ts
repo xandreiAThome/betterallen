@@ -151,6 +151,35 @@ test('search Island shows results for text typed before it loads', async ({
   await expect(input).toHaveValue('business permit');
 });
 
+for (const [width, height] of [
+  [320, 568],
+  [390, 664],
+  [390, 844],
+  [844, 390],
+  [820, 1180],
+  [1024, 768],
+  [1366, 650],
+  [1440, 900],
+]) {
+  test(`search results on home are fully on the first screen (${width}x${height})`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height });
+    for (const path of ['/', '/fil/']) {
+      await page.goto(path);
+      await page.getByRole('searchbox').fill('permit');
+      const list = page.getByRole('listbox');
+      await expect(list).toBeVisible();
+      expect(await page.evaluate(() => window.scrollY), path).toBe(0);
+      const box = (await list.boundingBox())!;
+      const header = (await page.locator('header').first().boundingBox())!;
+      expect(box.y, path).toBeGreaterThanOrEqual(header.y + header.height);
+      expect(box.y + box.height, path).toBeLessThanOrEqual(height);
+      expect(box.height, path).toBeGreaterThan(120);
+    }
+  });
+}
+
 test('listing images are responsive with explicit dimensions', async ({
   request,
 }) => {
