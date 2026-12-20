@@ -2,6 +2,8 @@
 import { ChevronDown, Clock, Menu, Phone, Thermometer, X } from 'lucide-react';
 import type { Category, Hotline } from '../lib/content';
 import type { LocaleDictionary } from '../lib/i18n';
+import HotlineBar from './HotlineBar.astro';
+import HotlinePanel from './HotlinePanel.astro';
 import { alternatePath, localePath, normalizeLocale } from '../lib/i18n';
 
 const {
@@ -10,6 +12,7 @@ const {
   government,
   hotlines,
   labels,
+  hotlineLabels,
   locale: localeProp,
   currentPath,
 } = Astro.props as {
@@ -18,6 +21,7 @@ const {
   government: Category[];
   hotlines: Hotline[];
   labels: LocaleDictionary['navbar'];
+  hotlineLabels: LocaleDictionary['hotline'];
   locale?: string;
   currentPath?: string;
 };
@@ -43,7 +47,7 @@ const locales = [
 ] as const;
 
 const navLink =
-  'inline-flex items-center gap-1 px-3 py-2 text-sm font-semibold text-gray-700 hover:text-primary-600';
+  'inline-flex items-center gap-1 px-1.5 py-2 text-sm xl:px-3 font-semibold text-gray-700 hover:text-primary-600';
 const summaryLink = `${navLink} cursor-pointer list-none [&::-webkit-details-marker]:hidden`;
 // The wrapper's top padding is a transparent hover bridge: moving
 // the pointer from the trigger into the panel never leaves the
@@ -60,32 +64,21 @@ const sectionLink =
   'block rounded-lg py-2 pl-6 pr-3 text-sm font-medium text-gray-700 hover:bg-primary-50 hover:text-primary-700';
 ---
 
-<header class="sticky top-0 z-50 bg-white shadow-sm">
-  <div class="bg-red-600 text-white">
-    <div
-      class="mx-auto flex h-10 max-w-7xl items-center gap-2 overflow-x-auto px-4 text-xs"
-    >
-      <span class="inline-flex shrink-0 items-center gap-1 font-bold uppercase tracking-wider">
-        <Phone className="h-3.5 w-3.5" aria-hidden="true" />
-        {labels.emergencyHotlines}
-      </span>
-      {
-        hotlines.slice(0, 5).map(hotline => (
-          <a
-            href={`tel:${hotline.number}`}
-            class="shrink-0 rounded px-2 py-1 font-medium hover:bg-white/10"
-          >
-            {hotline.name}: {hotline.number}
-          </a>
-        ))
-      }
-      <a
-        href={lp('/government/hotlines')}
-        class="ml-auto shrink-0 font-semibold underline decoration-white/60 hover:decoration-white"
-      >
-        {labels.allHotlines}
-      </a>
-    </div>
+<!-- The negative `top` (the height of the red and blue bars, 2.5rem
+     + 2.25rem) lets both bars scroll away with the page and return at
+     the top, with no script and no layout shift. Keyboard focus in a
+     bar brings the bars back, so focus is never off-screen. -->
+<header
+  class="sticky -top-19 z-50 bg-white shadow-sm has-[[data-header-bar]_:focus-visible]:top-0"
+>
+  <div data-header-bar>
+    <HotlineBar
+      hotlines={hotlines}
+      labels={hotlineLabels}
+      title={labels.emergencyHotlines}
+      allLabel={labels.allHotlines}
+      allHref={lp('/government/hotlines')}
+    />
   </div>
 
   <!-- Live clock / Allen temperature / forex line, restored from
@@ -111,14 +104,14 @@ const sectionLink =
     </div>
   </div>
 
-  <div class="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4">
-    <a href={lp('/')} aria-label={labels.homeLabel} class="shrink-0 py-2">
+  <div class="mx-auto flex max-w-7xl items-center justify-between gap-2 px-4 sm:gap-4 lg:gap-2 xl:gap-4">
+    <a href={lp('/')} aria-label={labels.homeLabel} class="min-w-0 py-2 lg:shrink-0">
       <img
         src="/betterallen_navbar.webp"
         alt="BetterAllen"
         width="1235"
         height="230"
-        class="h-10 w-auto"
+        class="h-auto max-h-10 w-auto lg:max-h-8 xl:max-h-10"
       />
     </a>
 
@@ -223,44 +216,55 @@ const sectionLink =
       </a>
     </nav>
 
-    <!-- Language switcher (desktop): plain links, no JavaScript.
-         On small screens it lives inside the mobile menu dialog. -->
-    <nav
-      data-testid="language-switcher"
-      aria-label={labels.language}
-      class="hidden shrink-0 items-center gap-1 text-sm font-semibold lg:flex"
-    >
-      {
-        locales.map(entry => (
-          <a
-            href={alternatePath(here, entry.code)}
-            data-locale={entry.code}
-            aria-label={entry.name}
-            aria-current={locale === entry.code ? 'true' : undefined}
-            class:list={[
-              'rounded px-2 py-1',
-              locale === entry.code
-                ? 'bg-primary-600 text-white'
-                : 'text-gray-700 hover:text-primary-600',
-            ]}
-          >
-            {entry.short}
-          </a>
-        ))
-      }
-    </nav>
+    <div class="flex shrink-0 items-center gap-2">
+      <!-- Stays visible after the Hotline bar scrolls away. -->
+      <a
+        href={lp('/government/hotlines')}
+        data-hotline-panel-open
+        aria-label={labels.hotlines}
+        title={labels.hotlines}
+        class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-red-600 text-white hover:bg-red-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600"
+      >
+        <Phone className="h-5 w-5" aria-hidden="true" />
+      </a>
 
-    <button
-      type="button"
-      data-mobile-nav-open
-      aria-haspopup="dialog"
-      aria-controls="site-mobile-menu"
-      aria-expanded="false"
-      class="inline-flex shrink-0 items-center gap-2 rounded-lg border border-gray-200 px-3 py-2 text-sm font-semibold text-gray-700 hover:text-primary-600 focus-visible:outline-2 focus-visible:outline-primary-600 lg:hidden"
-    >
-      <Menu className="h-5 w-5" aria-hidden="true" />
-      {labels.menu}
-    </button>
+      <!-- Language switcher (desktop): plain links, no JavaScript.
+           On small screens it lives inside the mobile menu dialog. -->
+      <nav
+        data-testid="language-switcher"
+        aria-label={labels.language}
+        class="hidden shrink-0 items-center gap-1 text-sm font-semibold lg:flex"
+      >
+        {
+          locales.map(entry => (
+            <a
+              href={alternatePath(here, entry.code)}
+              data-locale={entry.code}
+              aria-label={entry.name}
+              aria-current={locale === entry.code ? 'true' : undefined}
+              class:list={[
+                'rounded px-2 py-1',
+                locale === entry.code
+                  ? 'bg-primary-600 text-white'
+                  : 'text-gray-700 hover:text-primary-600',
+              ]}
+            >
+              {entry.short}
+            </a>
+          ))
+        }
+      </nav>
+
+      <button
+        type="button"
+        data-mobile-nav-open
+        aria-controls="site-mobile-menu"
+        class="inline-flex shrink-0 items-center gap-2 rounded-lg border border-gray-200 px-3 py-2 text-sm font-semibold text-gray-700 hover:text-primary-600 focus-visible:outline-2 focus-visible:outline-primary-600 lg:hidden"
+      >
+        <Menu className="h-5 w-5" aria-hidden="true" />
+        {labels.menu}
+      </button>
+    </div>
   </div>
 
   <!-- Mobile menu: a native modal <dialog> drawer. showModal()
@@ -414,11 +418,34 @@ const sectionLink =
     </div>
   </dialog>
 
-  <script>
-    import { initSiteHeader } from '../lib/header-widgets';
-    initSiteHeader(document);
-  </script>
 </header>
+
+<HotlinePanel
+  hotlines={hotlines}
+  labels={hotlineLabels}
+  title={labels.hotlines}
+/>
+
+<p
+  data-hotline-toast
+  data-copied={hotlineLabels.copied}
+  data-copy-failed={hotlineLabels.copyFailed}
+  role="status"
+  class="fixed inset-x-4 bottom-4 z-60 mx-auto w-fit max-w-md rounded-lg bg-gray-900 px-4 py-3 text-center font-semibold text-white shadow-lg empty:pointer-events-none empty:opacity-0 data-failed:bg-red-700"
+></p>
+
+<!-- The page motion is here too, so that every page loads exactly one
+     small script (e2e/islands-images.spec.ts). -->
+<script>
+  import { initSiteHeader } from '../lib/header-widgets';
+  import { initHeroPhotos } from '../lib/hero-photos';
+  import { initHotlines } from '../lib/hotlines';
+  import { initReveals } from '../lib/reveals';
+  initSiteHeader();
+  initHotlines();
+  initReveals();
+  initHeroPhotos();
+</script>
 
 <style>
   /* Mobile drawer dialog (defaults are overridden only while it is

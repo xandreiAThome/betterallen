@@ -10,6 +10,9 @@
  * offline visit keeps showing the last known values (temperature
  * defaults to 28°C, forex to "₱-" until a rate has been fetched).
  */
+import { wireDialog } from './dialog';
+import { scheduleIdle } from './idle';
+import { reducedMotion } from './reduced-motion';
 
 export const ALLEN_LATITUDE = 12.5006;
 export const ALLEN_LONGITUDE = 124.2849;
@@ -37,6 +40,7 @@ export const WEATHER_CACHE_TTL_MS = 43_200_000; // 12h, as pre-Astro.
 export const FOREX_CACHE_TTL_MS = 86_400_000; // 1 day, as pre-Astro.
 export const DEFAULT_TEMPERATURE_C = '28';
 export const FOREX_CYCLE_MS = 5_000;
+const FOREX_FADE_MS = 500;
 
 const WEATHER_TEMP_KEY = 'weather_temp';
 const WEATHER_LAST_FETCH_KEY = 'weather_last_fetch';
@@ -234,22 +238,6 @@ function browserStorage(win: Window): StorageLike {
   }
 }
 
-/** Defer non-critical work until the browser is idle. */
-function scheduleIdle(task: () => void, win: Window): void {
-  type IdleWindow = Window & {
-    requestIdleCallback?: (
-      callback: () => void,
-      options?: { timeout: number }
-    ) => number;
-  };
-  const idleWindow = win as IdleWindow;
-  if (typeof idleWindow.requestIdleCallback === 'function') {
-    idleWindow.requestIdleCallback(task, { timeout: 2_000 });
-  } else {
-    win.setTimeout(task, 1_000);
-  }
-}
-
 function initClockAndFeeds(doc: Document): void {
   const clockEl = doc.querySelector<HTMLElement>('[data-header-clock]');
   const tempEl = doc.querySelector<HTMLElement>('[data-header-temp]');
@@ -284,8 +272,13 @@ function initClockAndFeeds(doc: Document): void {
   renderForex();
   if (forexEl) {
     win.setInterval(() => {
+      if (reducedMotion(win).matches) return;
       currencyIndex += 1;
       renderForex();
+      forexEl.animate([{ opacity: 0 }, { opacity: 1 }], {
+        duration: FOREX_FADE_MS,
+        easing: 'ease-in-out',
+      });
     }, FOREX_CYCLE_MS);
   }
 
@@ -322,8 +315,7 @@ function initClockAndFeeds(doc: Document): void {
 /**
  * Mobile navigation: a native modal `<dialog>` (top layer, focus
  * trapped, Esc/back-gesture dismissal) with `closedby="any"` light
- * dismiss, plus a pointer-position fallback for browsers without
- * `closedby` (Safari). Scroll containment is CSS
+ * dismiss (wired in `dialog.ts`). Scroll containment is CSS
  * (`overscroll-behavior` on the dialog and its backdrop) — the page
  * behind is made inert by `showModal()`, so no body lock is needed.
  */
@@ -333,51 +325,11 @@ function initMobileNav(doc: Document): void {
   if (!dialog || !win || dialog.dataset.mobileNavInit === 'true') return;
   dialog.dataset.mobileNavInit = 'true';
 
-  const openButtons = doc.querySelectorAll<HTMLButtonElement>(
-    '[data-mobile-nav-open]'
+  wireDialog(
+    dialog,
+    doc.querySelectorAll<HTMLElement>('[data-mobile-nav-open]'),
+    dialog.querySelector<HTMLElement>('[data-mobile-nav-close]')
   );
-  const setExpanded = (expanded: boolean) => {
-    for (const button of openButtons) {
-      button.setAttribute('aria-expanded', String(expanded));
-    }
-  };
-  for (const button of openButtons) {
-    button.addEventListener('click', () => {
-      if (!dialog.open) {
-        dialog.showModal();
-        setExpanded(true);
-      }
-    });
-  }
-  dialog
-    .querySelector<HTMLButtonElement>('[data-mobile-nav-close]')
-    ?.addEventListener('click', () => dialog.close());
-  dialog.addEventListener('close', () => setExpanded(false));
-
-  // Light-dismiss fallback where `closedby` is unsupported: require
-  // both press and release outside the dialog's content box.
-  const dialogProto = HTMLDialogElement.prototype as unknown as Record<
-    string,
-    unknown
-  >;
-  if (!('closedBy' in dialogProto)) {
-    const outside = (event: PointerEvent) => {
-      const rect = dialog.getBoundingClientRect();
-      return (
-        event.clientX < rect.left ||
-        event.clientX > rect.right ||
-        event.clientY < rect.top ||
-        event.clientY > rect.bottom
-      );
-    };
-    let pressedOutside = false;
-    dialog.addEventListener('pointerdown', event => {
-      pressedOutside = outside(event);
-    });
-    dialog.addEventListener('pointerup', event => {
-      if (pressedOutside && outside(event)) dialog.close();
-    });
-  }
 
   // The dialog is a small-screen pattern; close it if the viewport
   // grows to desktop size while it is open.

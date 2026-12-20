@@ -123,12 +123,24 @@
 
   --animate-fade-in: fadeIn 0.5s ease-in-out;
   --animate-slide-in: slideIn 0.5s ease-out;
+  --animate-drop-in: dropIn 0.8s ease-out;
 
   @keyframes fadeIn {
     0% {
       opacity: 0;
     }
     100% {
+      opacity: 1;
+    }
+  }
+
+  @keyframes dropIn {
+    0% {
+      transform: translateY(-50px);
+      opacity: 0;
+    }
+    100% {
+      transform: translateY(0);
       opacity: 1;
     }
   }
@@ -316,45 +328,24 @@
   }
 }
 
-@layer components {
-  .slideshow {
-    @apply relative overflow-hidden flex items-center;
-    white-space: nowrap;
+/* Home page elements that wait below the viewport for their first
+ * view. Only src/lib/reveals.ts sets this attribute, so a page
+ * without JavaScript hides nothing. */
+@media screen and (prefers-reduced-motion: no-preference) {
+  [data-reveal-pending] {
+    opacity: 0;
   }
+}
 
-  .slideshow-measure {
-    @apply inline-flex items-center gap-4;
-    position: absolute;
-    visibility: hidden;
-    pointer-events: none;
-    white-space: nowrap;
+/* Native cross-document page crossfade, where supported. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
   }
+}
 
-  .slideshow-track {
-    @apply inline-flex items-center justify-center gap-4;
-  }
-
-  .slideshow-track.is-static {
-    margin: 0 auto;
-    width: max-content;
-    justify-content: center;
-  }
-
-  .slideshow-track.is-animated {
-    width: max-content;
-    animation: slideshow 26s linear infinite;
-  }
-
-  .slideshow:hover .slideshow-track.is-animated {
-    animation-play-state: paused;
-  }
-
-  @keyframes slideshow {
-    from {
-      transform: translateX(0);
-    }
-    to {
-      transform: translateX(-50%);
-    }
-  }
+::view-transition-group(root),
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.2s;
 }

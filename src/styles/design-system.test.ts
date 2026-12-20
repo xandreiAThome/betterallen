@@ -93,8 +93,8 @@ describe('kapwa-first consolidation (ADR-0003: no component in both)', () => {
 
   it('deletes the unmounted sonner copy (T9 cutover)', () => {
     // The toaster's only trigger was copy-hotline in the old SPA
-    // Navbar; the static header replaced it with tel: links and
-    // nothing mounts a Toaster (docs/islands-audit.md).
+    // Navbar; the static header has its own status line for copy
+    // messages and nothing mounts a Toaster (docs/islands-audit.md).
     expect(existsSync(join(root, 'src/components/ui/sonner.tsx'))).toBe(false);
   });
 
