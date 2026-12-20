@@ -16,7 +16,7 @@ const { hotlines, labels, title } = Astro.props as {
   data-hotline-panel
   closedby="any"
   aria-labelledby="hotline-panel-title"
-  class="hotline-panel m-auto w-[min(32rem,calc(100vw-2rem))] overflow-hidden rounded-2xl bg-white p-0 text-gray-800 shadow-xl"
+  class="m-auto w-[min(32rem,calc(100vw-2rem))] overflow-hidden rounded-2xl bg-white p-0 text-gray-800 shadow-xl"
 >
   <div class="flex max-h-[85dvh] flex-col">
     <div
@@ -65,16 +65,8 @@ const { hotlines, labels, title } = Astro.props as {
     <p
       data-hotline-status
       role="status"
-      class="min-h-11 border-t border-gray-200 px-4 py-3 text-sm font-semibold text-success-700 data-failed:text-red-700"
+      class="min-h-11 border-t border-gray-200 px-4 py-3 text-sm font-semibold text-success-700 data-failed:text-error-700"
     >
     </p>
   </div>
 </dialog>
-
-<style>
-  .hotline-panel::backdrop {
-    background: rgba(2, 37, 64, 0.5);
-    overflow: hidden;
-    overscroll-behavior: contain;
-  }
-</style>

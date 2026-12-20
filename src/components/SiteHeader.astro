@@ -64,14 +64,12 @@ const sectionLink =
   'block rounded-lg py-2 pl-6 pr-3 text-sm font-medium text-gray-700 hover:bg-primary-50 hover:text-primary-700';
 ---
 
-<!-- The negative `top` (the height of the red and blue bars, 2.5rem
-     + 2.25rem) lets both bars scroll away with the page and return at
-     the top, with no script and no layout shift. Keyboard focus in a
-     bar brings the bars back, so focus is never off-screen. -->
+<!-- src/lib/header-collapse.ts slides the header up by the height of
+     the red and blue bars (2.5rem + 2.25rem) after a scroll down. -->
 <header
-  class="sticky -top-19 z-50 bg-white shadow-sm has-[[data-header-bar]_:focus-visible]:top-0"
+  class="sticky top-0 z-50 bg-white shadow-sm data-collapsed:-translate-y-19 motion-safe:transition-transform motion-safe:duration-300 motion-safe:ease-out"
 >
-  <div data-header-bar>
+  <div data-header-bars>
     <HotlineBar
       hotlines={hotlines}
       labels={hotlineLabels}
@@ -79,28 +77,28 @@ const sectionLink =
       allLabel={labels.allHotlines}
       allHref={lp('/government/hotlines')}
     />
-  </div>
 
-  <!-- Live clock / Allen temperature / forex line, restored from
-       the pre-Astro Navbar. The vanilla header script fills these
-       in (clock immediately; weather/forex deferred until idle,
-       cached in localStorage, graceful offline fallback). -->
-  <div class="bg-primary-900 text-white">
-    <div
-      class="mx-auto flex h-9 max-w-7xl items-center justify-end gap-3 px-4 text-xs sm:gap-4"
-    >
-      <span data-header-forex>$1 USD = ₱-</span>
-      <span aria-hidden="true" class="text-white/40">|</span>
-      <span class="inline-flex items-center gap-1">
-        <Thermometer className="h-3.5 w-3.5" aria-hidden="true" />
-        <span class="text-white/70">Allen</span>
-        <span><span data-header-temp>28</span>°C</span>
-      </span>
-      <span aria-hidden="true" class="hidden text-white/40 sm:inline">|</span>
-      <span class="hidden items-center gap-1 font-mono sm:inline-flex">
-        <Clock className="h-3.5 w-3.5" aria-hidden="true" />
-        <time data-header-clock>— PHT</time>
-      </span>
+    <!-- Live clock / Allen temperature / forex line, restored from
+         the pre-Astro Navbar. The vanilla header script fills these
+         in (clock immediately; weather/forex deferred until idle,
+         cached in localStorage, graceful offline fallback). -->
+    <div class="bg-primary-900 text-white">
+      <div
+        class="mx-auto flex h-9 max-w-7xl items-center justify-end gap-3 px-4 text-xs sm:gap-4"
+      >
+        <span data-header-forex>$1 USD = ₱-</span>
+        <span aria-hidden="true" class="text-white/40">|</span>
+        <span class="inline-flex items-center gap-1">
+          <Thermometer className="h-3.5 w-3.5" aria-hidden="true" />
+          <span class="text-white/70">Allen</span>
+          <span><span data-header-temp>28</span>°C</span>
+        </span>
+        <span aria-hidden="true" class="hidden text-white/40 sm:inline">|</span>
+        <span class="hidden items-center gap-1 font-mono sm:inline-flex">
+          <Clock className="h-3.5 w-3.5" aria-hidden="true" />
+          <time data-header-clock>— PHT</time>
+        </span>
+      </div>
     </div>
   </div>
 
@@ -217,7 +215,7 @@ const sectionLink =
     </nav>
 
     <div class="flex shrink-0 items-center gap-2">
-      <!-- Stays visible after the Hotline bar scrolls away. -->
+      <!-- Stays visible after the bars collapse. -->
       <a
         href={lp('/government/hotlines')}
         data-hotline-panel-open
@@ -431,17 +429,19 @@ const sectionLink =
   data-copied={hotlineLabels.copied}
   data-copy-failed={hotlineLabels.copyFailed}
   role="status"
-  class="fixed inset-x-4 bottom-4 z-60 mx-auto w-fit max-w-md rounded-lg bg-gray-900 px-4 py-3 text-center font-semibold text-white shadow-lg empty:pointer-events-none empty:opacity-0 data-failed:bg-red-700"
+  class="fixed inset-x-4 bottom-4 z-60 mx-auto w-fit max-w-md rounded-lg bg-gray-900 px-4 py-3 text-center font-semibold text-white shadow-lg empty:pointer-events-none empty:opacity-0 data-failed:bg-error-700"
 ></p>
 
 <!-- The page motion is here too, so that every page loads exactly one
      small script (e2e/islands-images.spec.ts). -->
 <script>
+  import { initHeaderCollapse } from '../lib/header-collapse';
   import { initSiteHeader } from '../lib/header-widgets';
   import { initHeroPhotos } from '../lib/hero-photos';
   import { initHotlines } from '../lib/hotlines';
   import { initReveals } from '../lib/reveals';
   initSiteHeader();
+  initHeaderCollapse();
   initHotlines();
   initReveals();
   initHeroPhotos();
@@ -461,11 +461,6 @@ const sectionLink =
     padding: 0;
     border: 0;
     background: transparent;
-    overscroll-behavior: contain;
-  }
-  .site-mobile-nav::backdrop {
-    background: rgba(2, 37, 64, 0.5);
-    overflow: hidden;
     overscroll-behavior: contain;
   }
 

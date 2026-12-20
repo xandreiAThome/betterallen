@@ -4,7 +4,7 @@ import { expect, test, type Page } from '@playwright/test';
  * T8 (#34) acceptance against the built site: Islands ship JS only
  * where interactivity is real (search on home/services, design-system
  * demos), content pages ship only the tiny vanilla header script
- * (header widgets, menus, Hotlines, and page motion — ~10.4 KiB,
+ * (header widgets, menus, Hotlines, and page motion — ~10.6 KiB,
  * zero React runtime), and colocated images are responsive
  * with explicit dimensions (no layout shift).
  */

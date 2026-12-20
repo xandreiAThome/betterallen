@@ -1,3 +1,5 @@
+import { copyText } from './clipboard';
+import type { Hotline } from './content';
 import { wireDialog } from './dialog';
 import { createRotatorWithButton } from './rotation-button';
 import { groupByWidth } from './rotator';
@@ -5,11 +7,11 @@ import { groupByWidth } from './rotator';
 /** Fill `{name}` and `{number}` in a dictionary message. */
 export function fillHotline(
   template: string,
-  name: string,
-  number: string
+  hotline: Pick<Hotline, 'name' | 'number'>
 ): string {
-  return template.replace(/\{(name|number)\}/g, (_, key: string) =>
-    key === 'name' ? name : number
+  return template.replace(
+    /\{(name|number)\}/g,
+    (_, key: 'name' | 'number') => hotline[key]
   );
 }
 
@@ -19,12 +21,14 @@ export function fillHotline(
  * links; here each link becomes a button that copies the number.
  */
 function initHotlineBar(doc: Document, win: Window): void {
-  const viewport = doc.querySelector<HTMLElement>('[data-hotline-viewport]');
+  const bar = doc.querySelector<HTMLElement>('[data-hotline-bar]');
+  const viewport = bar?.querySelector<HTMLElement>('[data-hotline-viewport]');
   const track = viewport?.querySelector<HTMLElement>('ul');
-  const button = doc.querySelector<HTMLButtonElement>(
-    '[data-hotline-bar] [data-rotation-button]'
+  const button = bar?.querySelector<HTMLButtonElement>(
+    '[data-rotation-button]'
   );
-  if (!viewport || !track || !button) return;
+  const allLink = bar?.querySelector<HTMLElement>('[data-hotline-panel-open]');
+  if (!viewport || !track || !button || !allLink) return;
   const items = [...track.children] as HTMLElement[];
 
   for (const link of track.querySelectorAll('a')) {
@@ -53,21 +57,24 @@ function initHotlineBar(doc: Document, win: Window): void {
   };
   const rotator = createRotatorWithButton(win, button, show);
 
-  viewport.addEventListener('pointerenter', () =>
-    rotator.setHeld('pointer', true)
-  );
-  viewport.addEventListener('pointerleave', () =>
-    rotator.setHeld('pointer', false)
-  );
-  viewport.addEventListener('focusin', event => {
-    // Keyboard focus only: a click must not stop the bar for good.
-    const { target } = event;
-    rotator.setHeld(
-      'focus',
-      target instanceof Element && target.matches(':focus-visible')
+  // Not the pause button: a hold there would make play do nothing.
+  for (const zone of [viewport, allLink]) {
+    zone.addEventListener('pointerenter', () =>
+      rotator.setHeld('pointer', true)
     );
-  });
-  viewport.addEventListener('focusout', () => rotator.setHeld('focus', false));
+    zone.addEventListener('pointerleave', () =>
+      rotator.setHeld('pointer', false)
+    );
+    zone.addEventListener('focusin', event => {
+      // Keyboard focus only: a click must not stop the bar for good.
+      const { target } = event;
+      rotator.setHeld(
+        'focus',
+        target instanceof Element && target.matches(':focus-visible')
+      );
+    });
+    zone.addEventListener('focusout', () => rotator.setHeld('focus', false));
+  }
 
   // Runs once at the start, then when the bar or the text resizes.
   const observer = new ResizeObserver(() => {
@@ -85,37 +92,6 @@ function initHotlineBar(doc: Document, win: Window): void {
   });
   observer.observe(viewport);
   observer.observe(track);
-}
-
-type LegacyDocument = Omit<Document, 'execCommand'> & {
-  execCommand(command: 'copy'): boolean;
-};
-
-/** Copy `text`. `host` takes the fallback's temporary text field. */
-async function copyText(text: string, host: HTMLElement): Promise<boolean> {
-  try {
-    await navigator.clipboard.writeText(text);
-    return true;
-  } catch {
-    // No permission, or a page without HTTPS.
-  }
-  const doc = host.ownerDocument;
-  const focused = doc.activeElement;
-  const field = doc.createElement('textarea');
-  field.value = text;
-  field.readOnly = true;
-  field.style.cssText = 'position:fixed;top:0;opacity:0';
-  host.append(field);
-  field.select();
-  try {
-    // Deprecated, but the only way to copy without the Clipboard API.
-    return (doc as LegacyDocument).execCommand('copy');
-  } catch {
-    return false;
-  } finally {
-    field.remove();
-    if (focused instanceof HTMLElement) focused.focus({ preventScroll: true });
-  }
 }
 
 const COPIED_MESSAGE_MS = 4_000;
@@ -148,7 +124,7 @@ function initCopyButtons(doc: Document, win: Window): void {
       (dialog?.open &&
         dialog.querySelector<HTMLElement>('[data-hotline-status]')) ||
       toast;
-    const message = fillHotline(ok ? copied : copyFailed, name, number);
+    const message = fillHotline(ok ? copied : copyFailed, { name, number });
     // VoiceOver skips a repeated message unless the text differs.
     const repeated = status.textContent === message;
     clear();

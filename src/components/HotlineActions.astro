@@ -20,7 +20,7 @@ const action =
     hidden
     data-copy-name={name}
     data-copy-number={number}
-    aria-label={fillHotline(labels.copyLabel, name, number)}
+    aria-label={fillHotline(labels.copyLabel, hotline)}
     class:list={[action, 'border-gray-300 text-gray-800 hover:bg-gray-100']}
   >
     <Copy className="h-4 w-4" aria-hidden="true" />
@@ -28,7 +28,7 @@ const action =
   </button>
   <a
     href={`tel:${number}`}
-    aria-label={fillHotline(labels.callLabel, name, number)}
+    aria-label={fillHotline(labels.callLabel, hotline)}
     class:list={[action, 'border-red-600 bg-red-600 text-white hover:bg-red-700']}
   >
     <Phone className="h-4 w-4" aria-hidden="true" />
