@@ -10,10 +10,16 @@ import { expect, test, type Locator, type Page } from '@playwright/test';
 const HOTLINES = 9;
 
 /** Load a page with a fake clock, and let its idle work finish. */
-async function open(page: Page, path: string): Promise<void> {
+async function open(
+  page: Page,
+  path: string,
+  { paused = false } = {}
+): Promise<void> {
   // No live feeds: the header falls back to its default values.
   await page.route(/open-meteo|exchangerate-api/, route => route.abort());
   await page.clock.install();
+  // Timers and idle callbacks then wait for `page.clock.runFor`.
+  if (paused) await page.clock.pauseAt(Date.now() + 60_000);
   await page.goto(path);
 }
 
@@ -573,7 +579,8 @@ test.describe('tourism hero', () => {
   test('only the first photo is in the page; the rest crossfade and can pause', async ({
     page,
   }) => {
-    await open(page, '/tourism');
+    // Paused, so the other photos cannot load before the first check.
+    await open(page, '/tourism', { paused: true });
     const pause = page.getByRole('button', { name: 'Pause photos' });
     await expect(photos(page)).toHaveCount(1);
     await expect(pause).toBeHidden();

@@ -9,6 +9,11 @@ import { expect, test, type Page } from '@playwright/test';
  * with explicit dimensions (no layout shift).
  */
 
+// No live feeds: a slow reply would keep the network from going idle.
+test.beforeEach(({ page }) =>
+  page.route(/open-meteo|exchangerate-api/, route => route.abort())
+);
+
 async function trackJsBytes(
   page: Page
 ): Promise<{ bytes: () => Promise<number>; urls: string[] }> {
