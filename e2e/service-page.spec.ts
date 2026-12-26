@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { elgu } from '../src/config/elgu';
 
 const PERMIT = '/services/business/secure-a-business-permit';
 
@@ -118,13 +119,17 @@ test('requirements come before the steps, with checkboxes to tick', async ({
   await expect(clearance).toBeChecked();
 });
 
-test('an office with a phone number has a call link', async ({ page }) => {
+test('the emergency page has no office number, and links to the Hotlines', async ({
+  page,
+}) => {
   await page.goto(
     '/services/disaster-preparedness/request-emergency-response-team-assistance'
   );
+  const main = page.locator('main');
+  await expect(main.locator('a[href^="tel:"]')).toHaveCount(0);
   await expect(
-    page.getByRole('link', { name: 'Call', exact: true })
-  ).toHaveAttribute('href', 'tel:09516161397');
+    main.getByRole('link', { name: 'MDRRMO hotline' })
+  ).toHaveAttribute('href', '/government/hotlines');
 });
 
 test('the Filipino page marks service text as English, and links stay in /fil', async ({
@@ -137,3 +142,111 @@ test('the Filipino page marks service text as English, and links stay in /fil', 
     page.getByRole('link', { name: 'How to get a sanitary permit' })
   ).toHaveAttribute('href', /^\/fil\/services\/health-services\//);
 });
+
+const ONLINE = {
+  business: [
+    'secure-a-business-permit',
+    'renew-your-business-permit',
+    'amend-business-information-and-change-ownership-or-location',
+    'retire-or-close-a-business-operation',
+  ],
+  'tax-revenue': [
+    'pay-your-mayors-business-permit',
+    'get-a-community-tax-certificate',
+  ],
+  'civil-registry': [
+    'get-a-certificate-or-transcription-of-birth-death-or-marriage',
+  ],
+};
+
+for (const [category, slugs] of Object.entries(ONLINE)) {
+  test(`online services in ${category} have a label and a button`, async ({
+    page,
+  }) => {
+    await page.goto(`/services/${category}`);
+    const labeled = page.locator('main a', { hasText: 'Apply online' });
+    const hrefs = await labeled.evaluateAll(links =>
+      links.map(link => link.getAttribute('href'))
+    );
+    expect(hrefs.sort()).toEqual(
+      slugs.map(slug => `/services/${category}/${slug}`).sort()
+    );
+    for (const slug of slugs) {
+      await page.goto(`/services/${category}/${slug}`);
+      const steps = page.locator('main section', {
+        has: page.locator('#apply-online'),
+      });
+      await expect(steps.locator('h3')).toHaveText([
+        'At the Municipal Hall',
+        'Online',
+      ]);
+      await expect(steps.locator('.service-steps')).toHaveCount(2);
+      await expect(
+        steps.getByRole('link', { name: 'Apply online' })
+      ).toHaveAttribute('href', elgu.url);
+      await expect(steps).toContainText('You need an eLGU account');
+      await expect(steps).toContainText('Look for "');
+      await expect(page.locator('main aside')).not.toContainText(/online/i);
+    }
+  });
+}
+
+test('the reminder fits the service', async ({ page }) => {
+  const steps = page.locator('main section:has(#apply-online)');
+  await page.goto('/services/business/renew-your-business-permit');
+  await expect(steps).toContainText('Renewal ends on January 20.');
+  // This office has no contact, so the steps start at the login.
+  await expect(steps.locator('.service-steps').last().locator('h4')).toHaveText(
+    [
+      "Log in to Allen's eLGU site",
+      'Choose the service',
+      'Send your application',
+    ]
+  );
+  await page.goto(`/services/civil-registry/${ONLINE['civil-registry'][0]}`);
+  await expect(steps).toContainText(
+    'not the Philippine Statistics Authority (PSA) copy'
+  );
+  await expect(steps).not.toContainText('the office first');
+});
+
+test('a walk-in service has no online steps', async ({ page }) => {
+  await page.goto('/services/business/secure-an-occupational-permit');
+  await expect(page.locator('#apply-online, #walk-in')).toHaveCount(0);
+});
+
+test('the Filipino page has a Filipino online button', async ({ page }) => {
+  await page.goto(`/fil${PERMIT}`);
+  const button = page
+    .locator('main section:has(#apply-online)')
+    .getByRole('link', { name: 'Mag-apply online' });
+  await expect(button).toHaveAttribute('href', elgu.url);
+  await expect(button).toHaveAttribute('lang', 'fil');
+});
+
+for (const width of [390, 768, 1280]) {
+  test(`service cards match in height, and cut text fills them (${width} px)`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/services/tax-revenue');
+    const cards = await page.locator('main a:has(h2)').evaluateAll(links =>
+      links.map(link => {
+        const text = link.querySelector('h2')!.parentElement!;
+        const last = link.querySelector('[data-slot="badge"]') ?? text;
+        const { bottom, height } = link.getBoundingClientRect();
+        return {
+          height,
+          cut: text.scrollHeight > text.clientHeight + 2,
+          below: bottom - last.getBoundingClientRect().bottom,
+        };
+      })
+    );
+    const heights = cards.map(card => card.height);
+    expect(Math.max(...heights) - Math.min(...heights)).toBeLessThan(1);
+    const below = cards.filter(card => card.cut).map(card => card.below);
+    expect(below.length).toBeGreaterThan(1);
+    // Less than half a line of difference.
+    expect(Math.max(...below) - Math.min(...below)).toBeLessThan(10);
+  });
+}

@@ -11,6 +11,7 @@
 import remarkGfm from 'remark-gfm';
 import remarkParse from 'remark-parse';
 import { unified } from 'unified';
+import { readApplyOnline } from '../apply-online';
 import { ContentValidationError } from './errors';
 import type { Section, ServiceDocument } from './schemas';
 
@@ -72,6 +73,10 @@ export function parseMarkdownDocument(markdown: string): ParsedMarkdown {
   };
 }
 
+/** Value of the "Apply Online" row in the table of a Service Document. */
+const applyOnlineRow = (markdown: string) =>
+  markdown.match(/^\|\s*\*\*Apply Online\*\*\s*\|\s*(.*?)\s*\|\s*$/im)?.[1];
+
 export interface ServiceDocumentLocation {
   file: string;
   slug: string;
@@ -104,6 +109,14 @@ export function parseServiceDocument(
       message: 'is required (first paragraph after the heading missing)',
     });
   }
+  const applyOnline = applyOnlineRow(markdown);
+  if (applyOnline !== undefined && !readApplyOnline(applyOnline)) {
+    issues.push({
+      file: location.file,
+      field: 'Apply Online',
+      message: 'must be "Yes" or "Yes. <reminder>" (or remove the row)',
+    });
+  }
   if (issues.length > 0) throw new ContentValidationError(issues);
 
   return {
@@ -113,6 +126,7 @@ export function parseServiceDocument(
     title: title as string,
     description: description as string,
     file: location.file,
+    onlineApplication: applyOnline !== undefined,
     content: markdown,
   };
 }

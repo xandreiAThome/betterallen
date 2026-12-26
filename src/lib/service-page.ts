@@ -5,7 +5,7 @@
  * visible: an unknown table row or contact line goes to the summary
  * box, and an unknown section keeps its position.
  */
-import { phoneHref } from './phone';
+import { readApplyOnline } from './apply-online';
 
 export interface Fact {
   label: string;
@@ -16,6 +16,8 @@ export interface ServiceSection {
   id: string;
   title: string;
   html: string;
+  /** The steps, when the service also has an Online Application. */
+  hasOnline?: boolean;
 }
 
 export interface ServicePage {
@@ -25,10 +27,14 @@ export interface ServicePage {
   desk?: string;
   address?: { html: string; mapUrl?: string };
   hours?: string;
-  /** `href` is missing when the number is not a valid one to call. */
-  phone?: { text: string; href?: string };
   email?: string;
   facebook?: string;
+  /** Set when the service has an Online Application. */
+  online?: {
+    reminder?: string;
+    /** Name of the service on the eLGU site. */
+    service?: string;
+  };
   /** Office terms, for the end of the page. */
   transaction: string[];
   /** The remark at the end of the document. */
@@ -103,19 +109,12 @@ export function numberSteps(html: string): string {
   return inList ? `${out}</ol>` : out;
 }
 
-function phoneOf(html: string): ServicePage['phone'] {
-  const text = textOf(html);
-  const digits = text.replace(/[\s()-]/g, '');
-  return /^0\d{9,10}$/.test(digits)
-    ? { text, href: phoneHref(digits) }
-    : { text };
-}
-
 export function arrangeServicePage(source: string): ServicePage {
   const page: ServicePage = { facts: [], transaction: [], sections: [] };
   const all = splitSections(source.replace(/<hr\s*\/?>/g, ''));
   const who: string[] = [];
   let requirements: ServiceSection | undefined;
+  let onlineService: string | undefined;
 
   for (const section of all) {
     if (section.title === 'What You Need to Know') {
@@ -124,7 +123,11 @@ export function arrangeServicePage(source: string): ServicePage {
       )) {
         const label = textOf(name);
         if (label === 'Office') page.office = html;
-        else if (/^who (may avail|can apply)$/i.test(label)) {
+        else if (/^apply online$/i.test(label)) {
+          page.online = readApplyOnline(html);
+        } else if (/^online service$/i.test(label)) {
+          onlineService = html.trim();
+        } else if (/^who (may avail|can apply)$/i.test(label)) {
           who.push(`<p>${html}</p>`);
         } else if (
           /^(classification|type of transaction|service type)$/i.test(label)
@@ -153,7 +156,8 @@ export function arrangeServicePage(source: string): ServicePage {
             mapUrl: hrefOf(html),
           };
         } else if (label === 'Hours') page.hours = html;
-        else if (label === 'Contact Number') page.phone = phoneOf(html);
+        // The LGU asked for no phone numbers on service pages.
+        else if (label === 'Contact Number') continue;
         else if (label === 'Email') page.email = textOf(html);
         else if (/^Facebook/.test(label)) {
           page.facebook = hrefOf(html) ?? textOf(html);
@@ -183,6 +187,21 @@ export function arrangeServicePage(source: string): ServicePage {
     } else page.sections.push({ ...section, html: numberSteps(section.html) });
   }
 
+  if (page.online) {
+    if (onlineService) page.online.service = onlineService;
+    let steps = page.sections.find(s => s.title.startsWith('How to'));
+    if (steps) {
+      // The heading makes the walk-in steps one of two groups.
+      const { html } = all.find(s => s.id === steps!.id)!;
+      steps.html = numberSteps(
+        `<h3 id="walk-in">At the Municipal Hall</h3>${html}`
+      );
+    } else {
+      steps = { id: 'how-to-apply', title: 'How to Apply', html: '' };
+      page.sections.push(steps);
+    }
+    steps.hasOnline = true;
+  }
   if (requirements) {
     const steps = page.sections.findIndex(s => s.title.startsWith('How to'));
     page.sections.splice(Math.max(steps, 0), 0, requirements);
@@ -198,6 +217,27 @@ export function arrangeServicePage(source: string): ServicePage {
     delete page.desk;
   }
   return page;
+}
+
+export interface OfficeContact {
+  verb: string;
+  href: string;
+  text: string;
+}
+
+/**
+ * A contact that works from home, so nobody travels only to ask.
+ * An office without one gives `undefined`.
+ */
+export function officeContact({
+  email,
+  facebook,
+}: Pick<ServicePage, 'email' | 'facebook'>): OfficeContact | undefined {
+  if (email) return { verb: 'Email', href: `mailto:${email}`, text: email };
+  if (facebook) {
+    return { verb: 'Message', href: facebook, text: 'the office on Facebook' };
+  }
+  return undefined;
 }
 
 /**

@@ -14,6 +14,8 @@ The Municipal Treasurer's Office accepts payments for Mayor's Business Permit fe
 | **Who May Avail**             | All business permit applicants and permit holders   |
 | **Estimated Processing Time** | 15 minutes                                          |
 | **Fees**                      | Based on declared gross sales or capital investment |
+| **Apply Online**              | Yes                                                 |
+| **Online Service**            | Business Permit and License Application (BPLS)      |
 
 ---
 
@@ -52,7 +54,6 @@ The Municipal Treasurer's Office accepts payments for Mayor's Business Permit fe
 
 - **Office**: Municipal Treasurer's Office, Municipality of Allen
 - **Address**: [Kinabranan I, Allen, Northern Samar](https://maps.app.goo.gl/xJJYEboiH3wcnX3E8)
-- **Contact Number**: 0926-047-3303
 - **Hours**: Monday to Friday, office hours
 
 > Business permit fees are computed based on your declared gross sales or capital investment. Ensure your sworn statement is accurate to avoid penalties.

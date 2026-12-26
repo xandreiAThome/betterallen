@@ -3,6 +3,7 @@ import {
   arrangeServicePage,
   labelChecklists,
   numberSteps,
+  officeContact,
   relatedDocuments,
 } from './service-page';
 
@@ -38,7 +39,7 @@ ${row('Fees', 'None')}
 <ul>
 <li><strong>Office</strong>: Window 2, Municipality of Allen</li>
 <li><strong>Address</strong>: <a href="https://maps.app.goo.gl/x">Kinabranan II , Allen</a></li>
-<li><strong>Contact Number</strong>: 0917-704-0680</li>
+<li><strong>Contact Number</strong>: 0917-000-0000</li>
 <li>Facebook Page: <a href="https://www.facebook.com/x">https://www.facebook.com/x</a></li>
 <li><strong>Fax</strong>: 123</li>
 </ul>
@@ -71,6 +72,41 @@ describe('arrangeServicePage', () => {
     expect(page.transaction).toEqual(['Simple Transaction']);
   });
 
+  it('keeps the online option and its reminder out of the facts', () => {
+    const online = (value: string) =>
+      arrangeServicePage(
+        html.replace('</tbody>', `${row('Apply Online', value)}</tbody>`)
+      );
+    expect(page.online).toBeUndefined();
+    expect(online('Yes').online).toEqual({});
+    expect(online('Yes. Ends soon.').online).toEqual({
+      reminder: 'Ends soon.',
+    });
+    expect(online('Yes').facts).toEqual(page.facts);
+    const named = arrangeServicePage(
+      html.replace(
+        '</tbody>',
+        `${row('Apply Online', 'Yes')}${row('Online Service', 'CEDULA')}</tbody>`
+      )
+    );
+    expect(named.online).toEqual({ service: 'CEDULA' });
+    expect(named.facts).toEqual(page.facts);
+  });
+
+  it('makes the walk-in steps a group, only beside an online option', () => {
+    const steps = (source: string) =>
+      arrangeServicePage(source).sections.find(s => s.id === 'how-to-apply')!;
+    expect(steps(html).hasOnline).toBeUndefined();
+    expect(steps(html).html).not.toContain('walk-in');
+    const both = steps(
+      html.replace('</tbody>', `${row('Apply Online', 'Yes')}</tbody>`)
+    );
+    expect(both.hasOnline).toBe(true);
+    expect(both.html).toMatch(
+      /^<h3 id="walk-in">At the Municipal Hall<\/h3><ol class="service-steps"><li><h4/
+    );
+  });
+
   it('reads the contact lines and the remark', () => {
     expect(page).toMatchObject({
       office: 'Permits Office',
@@ -79,17 +115,26 @@ describe('arrangeServicePage', () => {
         html: 'Kinabranan II, Allen',
         mapUrl: 'https://maps.app.goo.gl/x',
       },
-      phone: { text: '0917-704-0680', href: 'tel:09177040680' },
       facebook: 'https://www.facebook.com/x',
     });
     expect(page.note).toContain('Come early.');
   });
 
-  it('does not offer to call a number with too many digits', () => {
-    const wrong = arrangeServicePage(
-      html.replace('0917-704-0680', '0945-4503-4847')
+  it('leaves out a contact number', () => {
+    expect(html).toContain('0917-000-0000');
+    expect(JSON.stringify(page)).not.toContain('0917-000-0000');
+  });
+});
+
+describe('officeContact', () => {
+  it('picks the email, then Facebook', () => {
+    const email = 'office@example.com';
+    const facebook = 'https://www.facebook.com/x';
+    expect(officeContact({ email, facebook })?.href).toBe(
+      'mailto:office@example.com'
     );
-    expect(wrong.phone).toEqual({ text: '0945-4503-4847' });
+    expect(officeContact({ facebook })?.href).toBe(facebook);
+    expect(officeContact({})).toBeUndefined();
   });
 });
 

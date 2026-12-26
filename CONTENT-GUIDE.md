@@ -115,7 +115,6 @@ One or two plain sentences: what this is and who it is for.
 
 - **Office**: …
 - **Address**: [Kinabranan I, Allen, Northern Samar](https://maps.app.goo.gl/…)
-- **Contact Number**: 0917-000-0000
 - **Hours**: Monday to Friday, 8:00 AM to 5:00 PM
 
 > One remark that every reader must see.
@@ -123,13 +122,41 @@ One or two plain sentences: what this is and who it is for.
 
 Keep these headings and labels, because the page uses them:
 
-- The table and the contact lines go to the "At a Glance" box. An
-  11-digit mobile number also gets a "Call" button.
+- The table and the contact lines go to the "At a Glance" box. Do not
+  add a phone number: the LGU asked us to remove them from the service
+  pages for privacy. A test fails if a page has one.
+- An "Apply Online" row adds the online steps to "How to Apply", and a
+  label in the lists (see below).
 - "Eligibility" goes below "Who Can Apply".
 - "Requirements" shows above the steps. The text in italics after a
   dash shows as the source of the document.
 - "Step 1:" headings become a numbered list.
 - The remark at the end (`>`) shows first, as "Good to know".
+
+### Online Applications
+
+Some services also take applications on Allen's official eLGU site. To
+add the online steps to a page, add these rows to its "What You Need to
+Know" table:
+
+```markdown
+| **Apply Online** | Yes |
+| **Online Service** | Local Civil Registry |
+```
+
+- "How to Apply" then has two parts: "At the Municipal Hall", with the
+  steps from the document, and "Online". The page writes the online
+  steps itself (`src/components/OnlineSteps.astro`).
+- "Online Service" is the name of the service on the eLGU home page.
+- To add a reminder for one service, write it after "Yes.", such as
+  `Yes. Renewal ends on January 20.` Any other value fails the build.
+- To remove the online steps, delete both rows.
+- Keep the walk-in steps on the page.
+
+The address and the list of online services are in `src/config/elgu.ts`.
+Each week, GitHub compares that list with the eLGU site, and opens an
+issue when they differ. To run the check yourself, use
+`npm run check:elgu`.
 
 ## Places (Tourism)
 
