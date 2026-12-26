@@ -85,23 +85,51 @@ Template:
 
 One or two plain sentences: what this is and who it is for.
 
+## What You Need to Know
+
+| Information                   | Details |
+| ----------------------------- | ------- |
+| **Office**                    | …       |
+| **Who May Avail**             | …       |
+| **Estimated Processing Time** | …       |
+| **Fees**                      | …       |
+
 ## Requirements
 
-- [ ] Document 1
+### Documents Needed
+
+- [ ] Barangay Clearance — _Barangay Hall_
 - [ ] Document 2
+
+### Eligibility
+
+- Who qualifies.
 
 ## How to Apply
 
-1. First step.
-2. Second step.
+### Step 1: Submit the form
 
-## Fees and Processing Time
+- Details of the step.
 
-| Item | Details |
-| ---- | ------- |
-| Fee  | …       |
-| Time | …       |
+## Contact Information
+
+- **Office**: …
+- **Address**: [Kinabranan I, Allen, Northern Samar](https://maps.app.goo.gl/…)
+- **Contact Number**: 0917-000-0000
+- **Hours**: Monday to Friday, 8:00 AM to 5:00 PM
+
+> One remark that every reader must see.
 ```
+
+Keep these headings and labels, because the page uses them:
+
+- The table and the contact lines go to the "At a Glance" box. An
+  11-digit mobile number also gets a "Call" button.
+- "Eligibility" goes below "Who Can Apply".
+- "Requirements" shows above the steps. The text in italics after a
+  dash shows as the source of the document.
+- "Step 1:" headings become a numbered list.
+- The remark at the end (`>`) shows first, as "Good to know".
 
 ## Places (Tourism)
 
@@ -116,9 +144,9 @@ places:
     description: A beautiful beachfront resort... # required
     barangay: Cabacungan # required
     image: ./images/caba.jpg # required — see Images below
-    mapsUrl: https://maps.app.goo.gl/... # optional — "View on Maps" button
-    contact: 0966 185 3693 # optional — shown only when present
-    socialUrl: https://www.facebook.com/... # optional — social button
+    mapsUrl: https://maps.app.goo.gl/... # optional — "Open in Maps" button
+    contact: 0966 185 3693 # optional — "Call" button with the number
+    socialUrl: https://www.facebook.com/... # optional — "Facebook" or "Website" button
     featured: true # optional — adds its photo to the rotating /tourism hero (first one shows first)
     preview: true # optional — eligible for home page tiles (first 3 shown)
 ```
@@ -132,8 +160,9 @@ places:
   Categories (both URLs are kept); duplicates _within_ one
   Category fail the build.
 - **Optional longer text:** create `content/tourism/<category>/<slug>.md`
-  next to `places.yaml`. Its Markdown renders below the structured
-  entry on the Place page. A `.md` file with no matching entry is
+  next to `places.yaml`. Its Markdown renders below the photo and
+  details on the
+  Place page. A `.md` file with no matching entry is
   ignored (with a warning).
 - Every field shown on the page (name, description, barangay,
   image, and the optional buttons) comes from the entry — there is
@@ -147,6 +176,9 @@ them relatively:
 ```yaml
 image: ./images/caba.jpg
 ```
+
+Use a photo that is at least 1200 pixels wide, or 1000 for a portrait
+one. A smaller photo looks blurry on the Place page.
 
 Colocated images are resized/optimized automatically. External
 `https://` image URLs also work but are used as-is. The same

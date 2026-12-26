@@ -1,11 +1,10 @@
 import { expect, test, type Page } from '@playwright/test';
 
 /**
- * T8 (#34) acceptance against the built site: Islands ship JS only
- * where interactivity is real (search on home/services, design-system
- * demos), content pages ship only the tiny vanilla header script
- * (header widgets, menus, Hotlines, and page motion — ~10.6 KiB,
- * zero React runtime), and colocated images are responsive
+ * T8 (#34) acceptance against the built site: pages ship only the
+ * tiny vanilla header script (header widgets, menus, Hotlines, and
+ * page motion), home and services add the small search script
+ * (ADR-0008: no React), and colocated images are responsive
  * with explicit dimensions (no layout shift).
  */
 
@@ -43,8 +42,7 @@ async function typeUntilVisible(
 ) {
   const input = page.getByPlaceholder('Search services...').first();
   await expect(input).toBeVisible();
-  // The search Island hydrates lazily (client:visible); typing before
-  // hydration is lost, so re-fill until results appear.
+  // Fill again until the script runs and results appear.
   await expect
     .poll(
       async () => {
@@ -96,20 +94,18 @@ test('content pages ship only the tiny vanilla header script (no React)', async 
   }
 });
 
-test('home ships only the search Island JS within budget', async ({ page }) => {
+test('home ships no React for the search box', async ({ page }) => {
   const tracked = await trackJsBytes(page);
 
   await page.goto('/');
   await page.waitForLoadState('networkidle');
 
-  // Header script (~10 KiB) + search Island (Astro client runtime +
-  // SearchBar chunk, ~220 KiB raw in the budget report); still far
-  // below the 350 KiB per-page cap.
+  await expect(page.locator('astro-island')).toHaveCount(0);
   expect(await tracked.bytes()).toBeGreaterThan(0);
-  expect(await tracked.bytes()).toBeLessThan(350 * 1024);
+  expect(await tracked.bytes()).toBeLessThan(30 * 1024);
 });
 
-test('search Island on home finds a Service Document', async ({ page }) => {
+test('search box on home finds a Service Document', async ({ page }) => {
   await page.goto('/');
 
   await typeUntilVisible(page, 'business permit', /Secure a Business Permit/);
@@ -123,9 +119,7 @@ test('search Island on home finds a Service Document', async ({ page }) => {
   );
 });
 
-test('search Island on /services finds a Service Document', async ({
-  page,
-}) => {
+test('search box on /services finds a Service Document', async ({ page }) => {
   await page.goto('/services');
 
   await typeUntilVisible(page, 'business permit', /Secure a Business Permit/);
@@ -139,19 +133,21 @@ test('search Island on /services finds a Service Document', async ({
   );
 });
 
-test('search Island shows the no-results label', async ({ page }) => {
+test('search box shows the no-results label', async ({ page }) => {
   await page.goto('/services');
 
   await typeUntilVisible(page, 'zzz-no-such-service', /No results found/);
 });
 
-test('search Island shows results for text typed before it loads', async ({
+test('search box shows results for text typed before it loads', async ({
   page,
 }) => {
-  const release = await holdRoute(page, /SearchBar.*\.js/);
-  await page.goto('/services', { waitUntil: 'domcontentloaded' });
+  // The search script is inline and runs after the header script.
+  const release = await holdRoute(page, /SiteHeader.*\.js/);
+  await page.goto('/services', { waitUntil: 'commit' });
   const input = page.getByPlaceholder('Search services...');
   await input.fill('business permit');
+  await expect(page.getByTestId('search-results')).toBeHidden();
   release();
 
   await expect(
@@ -215,11 +211,11 @@ test('the search index loads on focus, once', async ({ page }) => {
   expect(requests).toHaveLength(1);
 });
 
-test('the search index loads for a box focused before the Island', async ({
+test('the search index loads for a box focused before its script', async ({
   page,
 }) => {
-  const release = await holdRoute(page, /SearchBar.*\.js/);
-  await page.goto('/services', { waitUntil: 'domcontentloaded' });
+  const release = await holdRoute(page, /SiteHeader.*\.js/);
+  await page.goto('/services', { waitUntil: 'commit' });
   await page.getByPlaceholder('Search services...').focus();
   const requested = page.waitForRequest('**/search-index.json');
   release();
@@ -238,7 +234,9 @@ test('a slow search index shows no message until it loads', async ({
   await expect(page.getByTestId('search-results')).toBeHidden();
 
   release();
-  await expect(page.getByText('No results found')).toBeVisible();
+  await expect(page.getByTestId('search-results')).toHaveText(
+    'No results found'
+  );
 });
 
 for (const [path, placeholder, message, services] of [
@@ -357,8 +355,8 @@ test('Place detail image is responsive, eager, and dimensioned', async ({
 
   const heroImg = html.match(/<img[^>]*Caba Beach in[^>]*>/)?.[0] ?? '';
   expect(heroImg).toContain('srcset="');
-  expect(heroImg).toContain('640w');
-  expect(heroImg).toContain('sizes="(max-width: 896px) 100vw, 896px"');
+  expect(heroImg).toContain('800w');
+  expect(heroImg).toContain('sizes="(max-width: 767px) 100vw, ');
   expect(heroImg).toMatch(/\bwidth="\d+"/);
   expect(heroImg).toMatch(/\bheight="\d+"/);
   expect(heroImg).toContain('fetchpriority="high"');

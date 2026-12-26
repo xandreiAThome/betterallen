@@ -103,17 +103,6 @@
   --color-error-800: #5a1212;
   --color-error-900: #2d0909;
 
-  --color-gray-50: #f8f9fa;
-  --color-gray-100: #f1f3f5;
-  --color-gray-200: #e9ecef;
-  --color-gray-300: #dee2e6;
-  --color-gray-400: #ced4da;
-  --color-gray-500: #687078;
-  --color-gray-600: #565e66;
-  --color-gray-700: #495057;
-  --color-gray-800: #343a40;
-  --color-gray-900: #212529;
-
   --color-primary-magenta: #ce1877;
   --color-gradient-purple: #7e2989;
   --color-dark-navy: #183d7c;
@@ -179,35 +168,6 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-/* Checklist styling */
-.task-list-item {
-  @apply text-base text-gray-700 leading-relaxed relative flex items-start gap-3 font-sans rounded-md mb-5 transition-all duration-200 border border-transparent cursor-pointer items-center;
-}
-
-/* Sticky table styling */
-.sticky-table {
-  min-width: max-content;
-}
-
-.sticky-table th:first-child,
-.sticky-table td:first-child {
-  position: sticky;
-  left: 0;
-  z-index: 10;
-  width: var(--first-col-width, 12rem);
-  min-width: var(--first-col-width, 12rem);
-  background-color: white;
-  border-right: 2px solid #9ca3af;
-}
-
-.sticky-table thead th:first-child {
-  background-color: #f9fafb;
-}
-
-.sticky-table tbody tr:hover td:first-child {
-  background-color: #f3f4f6;
-}
-
 /* Shared semantic tokens for kapwa primitives and retained shadcn
  * copied-source components (carousel). --primary/--ring are
  * the Allen blue; surfaces stay neutral so bg-primary is the brand
@@ -226,23 +186,29 @@
   --color-kapwa-bg-brand-default: var(--color-kapwa-brand-500);
   --color-kapwa-bg-brand-hover: var(--color-kapwa-brand-600);
   --color-kapwa-bg-brand-active: var(--color-kapwa-brand-700);
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
+  /* Links and focus rings are Allen blue too: kapwa's own link blue is
+   * only 3.8:1 on white, below the 4.5:1 of WCAG AA. */
+  --color-kapwa-text-link: var(--color-kapwa-brand-600);
+  --color-kapwa-text-link-hover: var(--color-kapwa-brand-700);
+  --color-kapwa-text-link-visited: var(--color-kapwa-brand-800);
+  --color-kapwa-border-focus: var(--color-kapwa-brand-500);
+  --background: var(--color-kapwa-bg-surface);
+  --foreground: var(--color-kapwa-text-strong);
+  --card: var(--color-kapwa-bg-surface);
+  --card-foreground: var(--color-kapwa-text-strong);
+  --popover: var(--color-kapwa-bg-surface);
+  --popover-foreground: var(--color-kapwa-text-strong);
   --primary: #0a75b8;
   --primary-foreground: #ffffff;
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
+  --secondary: var(--color-kapwa-bg-gray-hover);
+  --secondary-foreground: var(--color-kapwa-text-strong);
+  --muted: var(--color-kapwa-bg-gray-hover);
+  --muted-foreground: var(--color-kapwa-text-support);
+  --accent: var(--color-kapwa-bg-gray-hover);
+  --accent-foreground: var(--color-kapwa-text-strong);
   --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
+  --border: var(--color-kapwa-border-weak);
+  --input: var(--color-kapwa-border-strong);
   --ring: #0a75b8;
   --chart-1: oklch(0.87 0 0);
   --chart-2: oklch(0.556 0 0);
@@ -261,23 +227,23 @@
 }
 
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
+  --background: var(--color-kapwa-bg-surface);
+  --foreground: var(--color-kapwa-text-strong);
+  --card: var(--color-kapwa-bg-surface);
+  --card-foreground: var(--color-kapwa-text-strong);
+  --popover: var(--color-kapwa-bg-surface);
+  --popover-foreground: var(--color-kapwa-text-strong);
   --primary: #36a8e0;
   --primary-foreground: #022540;
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
+  --secondary: var(--color-kapwa-bg-gray-hover);
+  --secondary-foreground: var(--color-kapwa-text-strong);
+  --muted: var(--color-kapwa-bg-gray-hover);
+  --muted-foreground: var(--color-kapwa-text-support);
+  --accent: var(--color-kapwa-bg-gray-hover);
+  --accent-foreground: var(--color-kapwa-text-strong);
   --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
+  --border: var(--color-kapwa-border-weak);
+  --input: var(--color-kapwa-border-strong);
   --ring: #36a8e0;
   --chart-1: oklch(0.87 0 0);
   --chart-2: oklch(0.556 0 0);
@@ -292,6 +258,10 @@
   --sidebar-accent-foreground: oklch(0.985 0 0);
   --sidebar-border: oklch(1 0 0 / 10%);
   --sidebar-ring: #36a8e0;
+  --color-kapwa-text-link: var(--color-kapwa-brand-300);
+  --color-kapwa-text-link-hover: var(--color-kapwa-brand-200);
+  --color-kapwa-text-link-visited: var(--color-kapwa-brand-400);
+  --color-kapwa-border-focus: var(--color-kapwa-brand-300);
 }
 
 @layer base {
@@ -304,6 +274,192 @@
   html {
     @apply font-sans;
   }
+}
+
+/* Markdown text (typography plugin) uses the same kapwa colors. */
+@utility prose {
+  --tw-prose-body: var(--color-kapwa-text-strong);
+  --tw-prose-headings: var(--color-kapwa-text-strong);
+  --tw-prose-lead: var(--color-kapwa-text-support);
+  --tw-prose-links: var(--color-kapwa-text-link);
+  --tw-prose-bold: var(--color-kapwa-text-strong);
+  --tw-prose-counters: var(--color-kapwa-text-support);
+  --tw-prose-bullets: var(--color-kapwa-text-support);
+  --tw-prose-hr: var(--color-kapwa-border-weak);
+  --tw-prose-quotes: var(--color-kapwa-text-strong);
+  --tw-prose-quote-borders: var(--color-kapwa-border-brand);
+  --tw-prose-th-borders: var(--color-kapwa-border-strong);
+  --tw-prose-td-borders: var(--color-kapwa-border-weak);
+}
+
+.prose hr {
+  margin-block: --spacing(8);
+}
+
+/* Service Document pages (src/lib/service-page.ts makes this markup,
+ * so the classes are not on elements in `src/`). */
+/* "On This Page" links stop below the sticky site header: 3.5rem when
+ * its bars are collapsed, 8.25rem when they stay open (no JavaScript). */
+html:has(.service-summary) {
+  --below-header: --spacing(20);
+  scroll-padding-top: var(--below-header);
+}
+@media (scripting: none) {
+  html:has(.service-summary) {
+    --below-header: --spacing(39);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:has(.service-summary) {
+    scroll-behavior: smooth;
+  }
+}
+/* The box stays in view beside the text. One that is taller than the
+ * window scrolls inside. */
+@media (min-width: 64rem) and (min-height: 40rem) {
+  .service-summary {
+    position: sticky;
+    top: var(--below-header);
+    max-height: calc(100vh - var(--below-header) - --spacing(6));
+    overflow-y: auto;
+  }
+}
+.service-facts > div {
+  display: grid;
+  grid-template-columns: 7rem minmax(0, 1fr);
+  column-gap: --spacing(4);
+  padding-block: --spacing(3);
+  border-top: 1px solid var(--color-kapwa-border-weak);
+}
+.service-facts > div:first-child {
+  border-top: 0;
+}
+.service-facts dt {
+  font-size: var(--text-sm);
+  line-height: --spacing(6);
+  color: var(--color-kapwa-text-support);
+}
+.service-facts dd {
+  line-height: --spacing(6);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.service-facts dd .font-normal,
+.service-facts dd.font-normal {
+  font-weight: 400;
+}
+
+.service-body {
+  line-height: 1.6;
+}
+/* The rules fill the column, but a line of text stays easy to read. */
+.service-body :is(p, label, ul:not(.contains-task-list)) {
+  max-width: 42rem;
+}
+.service-body li {
+  margin-block: 0.35em;
+}
+.service-body p:has(+ ul) {
+  margin-bottom: 0.5em;
+}
+.service-body ul {
+  margin-block: 0.5em;
+}
+.service-body > :first-child {
+  margin-top: 0;
+}
+.service-body > :last-child {
+  margin-bottom: 0;
+}
+.service-body :is(h3, h4) {
+  margin-block: 1.75em 0.5em;
+  font-size: 1.125em;
+  line-height: 1.4;
+  font-weight: 700;
+}
+
+.service-body .contains-task-list {
+  list-style: none;
+  padding-inline-start: 0;
+}
+.service-body .task-list-item {
+  margin-block: 0;
+  padding: --spacing(3) 0;
+  border-top: 1px solid var(--color-kapwa-border-weak);
+}
+.service-body .task-list-item:last-child {
+  border-bottom: 1px solid var(--color-kapwa-border-weak);
+}
+.service-body .task-list-item > p {
+  margin-block: 0;
+}
+.service-body .task-list-item label {
+  display: flex;
+  gap: --spacing(3);
+  line-height: 1.5;
+  cursor: pointer;
+}
+.service-body .task-list-item input {
+  flex: none;
+  width: --spacing(5);
+  height: --spacing(5);
+  margin-top: calc((1.5em - --spacing(5)) / 2);
+  accent-color: var(--color-kapwa-brand-600);
+}
+.service-body .task-list-item small {
+  display: block;
+  font-size: 1rem;
+  color: var(--color-kapwa-text-support);
+}
+.service-body .task-list-item > ul {
+  margin-block: --spacing(1) 0;
+  padding-inline-start: --spacing(13);
+}
+
+.service-body .service-steps {
+  list-style: none;
+  padding-inline-start: 0;
+  counter-reset: step;
+}
+.service-body .service-steps > li {
+  position: relative;
+  margin-block: 0;
+  padding: 0 0 --spacing(7) --spacing(13);
+  counter-increment: step;
+}
+.service-body .service-steps > li:last-child {
+  padding-bottom: 0;
+}
+.service-body .service-steps > li::before {
+  content: counter(step);
+  position: absolute;
+  inset: 0 auto auto 0;
+  display: grid;
+  place-items: center;
+  width: --spacing(9);
+  height: --spacing(9);
+  border-radius: 50%;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--color-kapwa-text-inverse);
+  background: var(--color-kapwa-brand-600);
+}
+.service-body .service-steps > li:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  inset: --spacing(11) auto --spacing(2) --spacing(4.5);
+  border-inline-start: 1px solid var(--color-kapwa-border-strong);
+}
+.service-body .service-steps > li > :is(h3, h4) {
+  margin-block: 0 0.25em;
+  padding-top: --spacing(1);
+  font-size: 1em;
+}
+.service-body .service-steps > li > ul {
+  padding-inline-start: --spacing(5);
+}
+.service-body .service-steps > li > :last-child {
+  margin-bottom: 0;
 }
 
 /* The page behind an open modal dialog. */

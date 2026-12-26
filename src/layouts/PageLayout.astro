@@ -1,0 +1,57 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import PageBanner from '../components/PageBanner.astro';
+
+/**
+ * The shared page frame (ADR-0008): one banner, one content width, and
+ * one spacing for every page except the home and tourism pages, which
+ * have their own top area. A Service Document and a Place have no blue
+ * banner: their title is in the page, beside the summary box or photo.
+ *
+ * The `nav` slot is for links between sibling pages. It is attached to
+ * the bottom of the banner, above the content.
+ */
+const {
+  title,
+  description,
+  keywords,
+  image,
+  bannerTitle = title,
+  bannerDescription,
+  banner = true,
+} = Astro.props as {
+  title: string;
+  /** For search engines and link previews. */
+  description?: string;
+  keywords?: string;
+  image?: string;
+  bannerTitle?: string;
+  bannerDescription?: string;
+  /** `false` when the page shows its own breadcrumbs and title. */
+  banner?: boolean;
+};
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  keywords={keywords}
+  image={image}
+>
+  <main>
+    {
+      banner && (
+        <PageBanner
+          title={bannerTitle}
+          description={bannerDescription}
+        >
+          <slot name="banner" />
+        </PageBanner>
+      )
+    }
+    <slot name="nav" />
+    <div class="mx-auto max-w-7xl px-4 py-8 sm:px-6 md:py-12">
+      <slot />
+    </div>
+  </main>
+</BaseLayout>

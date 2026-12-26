@@ -1,0 +1,39 @@
+---
+import { getUiStrings } from '../lib/content-data';
+import { textLink } from '../lib/link-class';
+import { githubIssueUrl, reportProblemUrl } from '../lib/report';
+
+/**
+ * The row at the end of a Service Document or a Place with the links to
+ * report a problem.
+ * Both forms open with the address of this page filled in. The slot is
+ * for a short note at the other end of the row.
+ */
+const { title } = Astro.props as { title: string };
+const { report } = await getUiStrings(Astro.currentLocale);
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+const links = [
+  { href: reportProblemUrl(path), label: report.page },
+  { href: githubIssueUrl({ title, path }), label: report.github },
+];
+---
+
+<footer
+  class="mt-10 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2 border-t border-(--color-kapwa-border-weak) pt-5 text-sm text-(--color-kapwa-text-support)"
+>
+  <p class="flex flex-wrap items-baseline gap-x-5 gap-y-2">
+    {
+      links.map(({ href, label }) => (
+        <a
+          href={href}
+          target="_blank"
+          rel="noopener noreferrer"
+          class={textLink}
+        >
+          {label}
+        </a>
+      ))
+    }
+  </p>
+  <slot />
+</footer>

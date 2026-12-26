@@ -1,10 +1,14 @@
 ---
+import { Button } from '@bettergov/kapwa/button';
 import { Check, Copy, Phone } from 'lucide-react';
+import LinkButton from './LinkButton.astro';
 import type { Hotline } from '../lib/content';
 import type { LocaleDictionary } from '../lib/i18n';
 import { fillHotline } from '../lib/hotlines';
+import { phoneHref } from '../lib/phone';
 
-// Copy needs JavaScript, so src/lib/hotlines.ts reveals that button.
+// Copy needs JavaScript, so CSS hides that button when scripting is
+// off. A script must not reveal it: that moves the Call button.
 const { hotline, labels, compact = false } = Astro.props as {
   hotline: Hotline;
   labels: LocaleDictionary['hotline'];
@@ -12,31 +16,48 @@ const { hotline, labels, compact = false } = Astro.props as {
   compact?: boolean;
 };
 const { name, number } = hotline;
-const action =
-  'inline-flex min-h-10 items-center gap-1.5 rounded-lg border px-3 py-2 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600';
-const touch = compact && 'min-h-11 min-w-11 justify-center';
+const touch = compact ? 'min-h-11 min-w-11' : '';
 ---
 
 <div class="flex shrink-0 items-center gap-2">
-  <button
+  <Button
     type="button"
-    hidden
+    variant="outline"
     data-copy-name={name}
     data-copy-number={number}
     aria-label={fillHotline(labels.copyLabel, hotline)}
-    class:list={[action, touch, 'group/copy border-gray-300 text-gray-800 hover:bg-gray-100 data-copy-done:border-success-700 data-copy-done:bg-success-50 data-copy-done:text-success-700']}
+    className={`group/copy gap-2 noscript:hidden data-copy-done:border-(--color-kapwa-border-success) data-copy-done:text-(--color-kapwa-text-success) ${touch}`}
   >
-    <Copy className="h-4 w-4 group-data-copy-done/copy:hidden" aria-hidden="true" />
-    <Check className="hidden h-4 w-4 group-data-copy-done/copy:block" aria-hidden="true" />
-    <span class:list={['group-data-copy-done/copy:hidden', compact && 'max-sm:hidden']}>{labels.copy}</span>
-    <span class:list={['hidden', compact ? 'sm:group-data-copy-done/copy:inline' : 'group-data-copy-done/copy:inline']}>{labels.copyDone}</span>
-  </button>
-  <a
-    href={`tel:${number}`}
+    <Copy
+      className="size-4 group-data-copy-done/copy:hidden"
+      aria-hidden="true"
+    />
+    <Check
+      className="hidden size-4 group-data-copy-done/copy:block"
+      aria-hidden="true"
+    />
+    <span
+      class:list={[
+        'group-data-copy-done/copy:hidden',
+        compact && 'max-sm:hidden',
+      ]}>{labels.copy}</span
+    >
+    <span
+      class:list={[
+        'hidden',
+        compact
+          ? 'sm:group-data-copy-done/copy:inline'
+          : 'group-data-copy-done/copy:inline',
+      ]}>{labels.copyDone}</span
+    >
+  </Button>
+  <LinkButton
+    href={phoneHref(number)}
+    variant="danger"
     aria-label={fillHotline(labels.callLabel, hotline)}
-    class:list={[action, touch, 'border-red-600 bg-red-600 text-white hover:bg-red-700']}
+    class={touch}
   >
-    <Phone className="h-4 w-4" aria-hidden="true" />
+    <Phone className="size-4" aria-hidden="true" />
     {labels.call}
-  </a>
+  </LinkButton>
 </div>

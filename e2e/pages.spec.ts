@@ -278,8 +278,7 @@ test('raw HTML SEO from content for each route type', async ({ request }) => {
   });
 
   await expectSeo(request, '/services/business/secure-a-business-permit', {
-    title:
-      'Secure a Business Permit — Municipality of Allen | Municipality of Allen',
+    title: 'Secure a Business Permit | Municipality of Allen',
     description:
       "All business owners are required to secure a Business or Mayor's Permit before starting operations in Allen. Use the prescribed Unified Application Form and complete all requirements before the permit is issued.",
   });
@@ -325,7 +324,7 @@ test('service category lists its documents; document renders markdown body', asy
   await page.goto('/services/business/secure-a-business-permit');
   await expect(
     page.getByRole('heading', {
-      name: 'Secure a Business Permit — Municipality of Allen',
+      name: 'Secure a Business Permit',
       exact: true,
     })
   ).toBeVisible();
@@ -336,7 +335,16 @@ test('service category lists its documents; document renders markdown body', asy
   const html = await (
     await request.get('/services/business/secure-a-business-permit')
   ).text();
-  expect(html).toContain('<table');
+  // The facts of the first table are in the summary box.
+  expect(html).toMatch(/<dt>Processing time<\/dt>\s*<dd>2 days/);
+  expect(html).not.toContain('<table');
+
+  const withFees = await (
+    await request.get(
+      '/services/civil-registry/get-a-certified-photocopy-or-certification-of-registration-documents'
+    )
+  ).text();
+  expect(withFees).toContain('<table');
 });
 
 test('tourism index and category list places; place detail renders fully', async ({
@@ -365,12 +373,14 @@ test('tourism index and category list places; place detail renders fully', async
   await expect(page.getByRole('heading', { name: 'Caba Beach' })).toBeVisible();
   await expect(page.getByText('Cabacungan').first()).toBeVisible();
   await expect(
-    page.getByRole('link', { name: /View Caba Beach on maps/ })
+    page.getByRole('link', { name: 'Open in Maps', exact: true })
   ).toHaveAttribute('href', 'https://maps.app.goo.gl/pq4zygcsmtvFeb98A');
   await expect(page.getByText('0966 185 3693')).toHaveCount(0);
 
   await page.goto('/tourism/beaches-resorts/birmingham-hotel');
-  await expect(page.getByText('0966 185 3693')).toBeVisible();
+  await expect(
+    page.getByRole('link', { name: 'Call 0966 185 3693', exact: true })
+  ).toHaveAttribute('href', 'tel:09661853693');
 
   // Colocated local images are build-optimized; the one external
   // place image stays an external URL.
@@ -394,17 +404,35 @@ test('government listings render elected officials, committees, offices, baranga
   await expect(page.getByText(/Hon\. Christian G\. Lao/)).toBeVisible();
   await expect(page.getByText(/Hon\. Apple P\. Cajandab/)).toBeVisible();
 
-  await page.goto('/government/elected-officials/committees');
+  await page.getByRole('link', { name: 'View committees' }).click();
+  await expect(page).toHaveURL(/\/elected-officials\/committees$/);
   await expect(
     page.getByText('Appropriation, Budget & Finance').first()
   ).toBeVisible();
-  await expect(page.getByText(/Showing \d+ of \d+ committees/)).toBeVisible();
+  await expect(page.getByText(/\d+ standing committees/)).toBeVisible();
+  await page.getByRole('link', { name: 'Back to Elected Officials' }).click();
+  await expect(page).toHaveURL(/\/elected-officials#sangguniang-bayan$/);
+  // The sticky header does not cover the title.
+  await expect
+    .poll(() =>
+      page.evaluate(() => {
+        const box = (selector: string) =>
+          document.querySelector(selector)!.getBoundingClientRect();
+        const title = box('#legislative-branch');
+        return title.top >= box('header').bottom && title.bottom <= innerHeight;
+      })
+    )
+    .toBe(true);
 
   await page.goto('/government/municipal-offices');
-  await expect(page.getByText('21 active offices')).toBeVisible();
+  await expect(
+    page.getByRole('heading', { name: "Local Civil Registrar's Office" })
+  ).toBeVisible();
 
   await page.goto('/government/barangays');
-  await expect(page.getByText('20 component barangays')).toBeVisible();
+  await expect(
+    page.getByRole('main').getByRole('heading', { level: 2 })
+  ).toHaveCount(20);
   await expect(page.getByText(/Jocelyn B\. Cadayong/)).toBeVisible();
 
   await page.goto('/government/hotlines');
@@ -427,6 +455,32 @@ test('about pages render Allen stats/timeline and BetterGov mission', async ({
   await expect(page.getByText(/volunteer project by Filipinos/)).toBeVisible();
   await expect(page.getByText('For Citizens')).toBeVisible();
 });
+
+for (const [width, beside] of [
+  [360, false],
+  [768, false],
+  [1024, true],
+  [1440, true],
+] as const) {
+  test(`About Allen sections fit the page at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/about/allen');
+    for (const [name, content] of [
+      ['History', page.getByRole('list', { name: 'Historical timeline' })],
+      ['Geography', page.locator('figure')],
+    ] as const) {
+      const heading = await page
+        .getByRole('heading', { name, exact: true })
+        .boundingBox();
+      const box = await content.boundingBox();
+      expect(box!.x > heading!.x + heading!.width).toBe(beside);
+      expect(box!.y > heading!.y + heading!.height).toBe(!beside);
+    }
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth)
+    ).toBe(width);
+  });
+}
 
 test('contact page shows office hours and hotlines with no undefined env values', async ({
   page,
